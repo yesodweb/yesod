@@ -1,5 +1,9 @@
 # ChangeLog for yesod-auth
 
+## 1.6.12.2
+
+* Support `crypton` 1.1, which uses `ram` instead of `memory` [#1925](https://github.com/yesodweb/yesod/issues/1925)
+
 ## 1.6.12.1
 
 * Support `yesod-core` 1.7
