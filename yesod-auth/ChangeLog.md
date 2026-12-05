@@ -2,7 +2,7 @@
 
 ## 1.6.12.2
 
-* Support `crypton` 1.1, which uses `ram` instead of `memory` [#1925](https://github.com/yesodweb/yesod/issues/1925)
+* Support `crypton` 1.1, which uses `ram` instead of `memory` [#1940](https://github.com/yesodweb/yesod/pull/1940)
 
 ## 1.6.12.1
 
