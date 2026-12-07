@@ -268,7 +268,7 @@ import qualified Blaze.ByteString.Builder as Builder
 import Data.Time.Clock (getCurrentTime)
 import Text.Show.Pretty (ppShow)
 import GHC.Stack (HasCallStack)
-import Data.ByteArray.Encoding (convertToBase, Base(..))
+import qualified Data.ByteString.Base64 as B64
 import Network.HTTP.Types.Header (hContentType)
 import Data.Aeson (eitherDecode')
 import Control.Monad (unless)
@@ -1543,7 +1543,7 @@ addBasicAuthHeader :: CI ByteString -- ^ Username
                    -> CI ByteString -- ^ Password
                    -> RequestBuilder site ()
 addBasicAuthHeader username password =
-  let credentials = convertToBase Base64 $ CI.original $ username <> ":" <> password
+  let credentials = B64.encode $ CI.original $ username <> ":" <> password
   in addRequestHeader ("Authorization", "Basic " <> credentials)
 
 -- | The general interface for performing requests. 'request' takes a 'RequestBuilder',
