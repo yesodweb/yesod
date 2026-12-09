@@ -24,3 +24,9 @@ extra-deps:
   # th-compat entered Stackage after lts-18; needed for the CI legs that
   # reuse this file with --resolver lts-16 / lts-18
   - th-compat-0.1.7
+
+# These snapshots have crypton < 1.1, which builds on memory.
+# Stack does not solve automatic flags, so this one is set by hand.
+flags:
+  yesod-auth:
+    ram: false

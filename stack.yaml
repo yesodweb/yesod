@@ -16,3 +16,9 @@ packages:
 - ./yesod-websockets
 
 extra-deps: []
+
+# These snapshots have crypton < 1.1, which builds on memory.
+# Stack does not solve automatic flags, so this one is set by hand.
+flags:
+  yesod-auth:
+    ram: false

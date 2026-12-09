@@ -1,3 +1,5 @@
+{-# LANGUAGE CPP #-}
+{-# LANGUAGE PackageImports #-}
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE OverloadedStrings #-}
 
@@ -116,7 +118,11 @@ import System.IO
 import System.Random
 import Data.Maybe
 import qualified Control.Exception
-import Data.ByteArray (convert)
+#if MIN_VERSION_crypton(1,1,0)
+import "ram" Data.ByteArray (convert)
+#else
+import "memory" Data.ByteArray (convert)
+#endif
 
 ---------------------
 -- Cryptographic base

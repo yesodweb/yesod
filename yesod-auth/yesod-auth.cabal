@@ -1,6 +1,6 @@
 cabal-version:   >=1.10
 name:            yesod-auth
-version:         1.6.12.1
+version:         1.6.12.2
 license:         MIT
 license-file:    LICENSE
 author:          Michael Snoyman, Patrick Brisbin
@@ -19,6 +19,11 @@ flag network-uri
   description: Get Network.URI from the network-uri package
   default: True
 
+flag ram
+  description: Use crypton >= 1.1, which builds on ram instead of memory
+  default: True
+  manual: False
+
 library
     default-language: Haskell2010
     build-depends:   base                    >= 4.11      && < 5
@@ -35,7 +40,6 @@ library
                    , conduit                 >= 1.3
                    , conduit-extra
                    , containers
-                   , crypton
                    , data-default
                    , email-validate          >= 1.0
                    , file-embed
@@ -43,7 +47,6 @@ library
                    , http-client-tls
                    , http-conduit            >= 2.1
                    , http-types
-                   , memory
                    , nonce                   >= 1.0.2     && < 1.1
                    , persistent              >= 2.8
                    , random                  >= 1.0.0.2
@@ -60,6 +63,13 @@ library
                    , yesod-core              >= 1.6       && < 1.8
                    , yesod-form              >= 1.6       && < 1.8
                    , yesod-persistent        >= 1.6
+
+    if flag(ram)
+      build-depends: crypton >= 1.1
+                   , ram     >= 0.21 && < 0.23
+    else
+      build-depends: crypton < 1.1
+                   , memory
 
     if flag(network-uri)
       build-depends: network-uri >= 2.6
