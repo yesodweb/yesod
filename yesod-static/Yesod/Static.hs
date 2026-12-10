@@ -410,6 +410,7 @@ mkStaticFilesList' staticDir fs makeHash = do
             qs = TH.lift =<< if makeHash
                     then do let path = pathFromRawPieces staticDir filepathPartsList
                             hash <- qRunIO $ base64md5File path
+                            addDependentFile path
                             pure [(pack "etag", pack hash)]
                     else return []
         sig <- sigD routeName (conT ''StaticRoute)
@@ -470,6 +471,7 @@ combineStatics' combineType CombineSettings {..} routes = do
     let hash' = base64md5 bs
         suffix = csCombinedFolder </> hash' <.> extension
         fp = csStaticDir </> suffix
+    mapM_ addDependentFile fps
     qRunIO $ do
         createDirectoryIfMissing True $ takeDirectory fp
         L.writeFile fp bs
