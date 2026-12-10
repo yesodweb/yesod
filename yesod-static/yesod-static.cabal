@@ -76,11 +76,15 @@ test-suite tests
     main-is: tests.hs
     type: exitcode-stdio-1.0
     cpp-options:   -DTEST_EXPORT
-    other-modules:   EmbedDevelTest
+    other-modules:   CombineTest.CombineTest
+                     CombineTest.StaticFiles
+                     EmbedDevelTest
                      EmbedProductionTest
                      EmbedTestGenerator
                      FileGeneratorTests
                      GeneratorTestUtil
+                     -- uses yesod-static modules directly to test
+                     -- getFileListPieces from Yesod.Static
                      Yesod.EmbeddedStatic
                      Yesod.EmbeddedStatic.Generators
                      Yesod.EmbeddedStatic.Internal
