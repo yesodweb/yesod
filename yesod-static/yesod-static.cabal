@@ -50,7 +50,7 @@ library
                    , mime-types            >= 0.1
                    , process
                    , template-haskell
-                   , text                  >= 0.9
+                   , text                  >= 1.2.4.0
                    , transformers          >= 0.2.2
                    , unix-compat           >= 0.2
                    , unordered-containers  >= 0.2
