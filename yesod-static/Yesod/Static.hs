@@ -8,6 +8,8 @@
 {-# LANGUAGE TemplateHaskell #-}
 {-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE PackageImports #-}
+{-# LANGUAGE StandaloneDeriving #-}
+{-# LANGUAGE DeriveLift #-}
 ---------------------------------------------------------
 --
 -- | Serve static files from a Yesod app.
@@ -182,6 +184,8 @@ instance YesodSubDispatch Static master where
 
         Static set = ysreGetSub $ yreSite $ ysreParentEnv
         handlert = sendWaiApplication $ staticApp set
+
+deriving instance Lift (Route Static)
 
 notHidden :: FilePath -> Bool
 notHidden "tmp" = False
@@ -386,7 +390,7 @@ mkStaticFilesList'
                               -- alias and the second is the actual file name
     -> Bool     -- ^ append checksum query parameter
     -> Q [Dec]
-mkStaticFilesList' fp fs makeHash = do
+mkStaticFilesList' staticDir fs makeHash = do
     concat `fmap` mapM mkRoute fs
   where
     replace' c
@@ -394,7 +398,7 @@ mkStaticFilesList' fp fs makeHash = do
         | 'a' <= c && c <= 'z' = c
         | '0' <= c && c <= '9' = c
         | otherwise = '_'
-    mkRoute (alias, f) = do
+    mkRoute (alias, filepathPartsList) = do
         let name' = intercalate "_" $ map (map replace') alias
             routeName = mkName $
                 case name' of
@@ -402,17 +406,17 @@ mkStaticFilesList' fp fs makeHash = do
                     n : _
                         | isLower n -> name'
                         | otherwise -> '_' : name'
-        f' <- [|map pack $(TH.lift f)|]
-        qs <- if makeHash
-                    then do hash <- qRunIO $ base64md5File $ pathFromRawPieces fp f
-                            [|[(pack "etag", pack $(TH.lift hash))]|]
-                    else return $ ListE []
-        return
-            [ SigD routeName $ ConT ''StaticRoute
-            , FunD routeName
-                [ Clause [] (NormalB $ (ConE 'StaticRoute) `AppE` f' `AppE` qs) []
-                ]
-            ]
+            f' = TH.lift $ map pack filepathPartsList
+            qs = TH.lift =<< if makeHash
+                    then do let path = pathFromRawPieces staticDir filepathPartsList
+                            hash <- qRunIO $ base64md5File path
+                            pure [(pack "etag", pack hash)]
+                    else return []
+        sig <- sigD routeName (conT ''StaticRoute)
+        fun <- funD
+            routeName
+            [clause [] (normalB [|StaticRoute $f' $qs|]) []]
+        return [ sig, fun ]
 
 base64md5File :: FilePath -> IO String
 base64md5File = fmap (base64 . encode) . hashFile
@@ -561,19 +565,6 @@ instance Default CombineSettings where
         , csCombinedFolder = "combined"
         }
 
-liftRoutes :: [Route Static] -> Q Exp
-liftRoutes =
-    fmap ListE . mapM go
-  where
-    go :: Route Static -> Q Exp
-    go (StaticRoute x y) = [|StaticRoute $(liftTexts x) $(liftPairs y)|]
-
-    liftTexts = fmap ListE . mapM liftT
-    liftT t = [|pack $(TH.lift $ T.unpack t)|]
-
-    liftPairs = fmap ListE . mapM liftPair
-    liftPair (x, y) = [|($(liftT x), $(liftT y))|]
-
 -- | Combine multiple CSS files together. Common usage would be:
 --
 -- >>> combineStylesheets' development def 'StaticR [style1_css, style2_css]
@@ -588,8 +579,8 @@ combineStylesheets' :: Bool -- ^ development? if so, perform no combining
                     -> [Route Static] -- ^ files to combine
                     -> Q Exp
 combineStylesheets' development cs con routes
-    | development = [| mapM_ (addStylesheet . $(return $ ConE con)) $(liftRoutes routes) |]
-    | otherwise = [| addStylesheet $ $(return $ ConE con) $(combineStatics' CSS cs routes) |]
+    | development = [| mapM_ (addStylesheet . $(conE con)) $(TH.lift routes) |]
+    | otherwise = [| addStylesheet $ $(conE con) $(combineStatics' CSS cs routes) |]
 
 
 -- | Combine multiple JS files together. Common usage would be:
@@ -606,5 +597,5 @@ combineScripts' :: Bool -- ^ development? if so, perform no combining
                 -> [Route Static] -- ^ files to combine
                 -> Q Exp
 combineScripts' development cs con routes
-    | development = [| mapM_ (addScript . $(return $ ConE con)) $(liftRoutes routes) |]
-    | otherwise = [| addScript $ $(return $ ConE con) $(combineStatics' JS cs routes) |]
+    | development = [| mapM_ (addScript . $(conE con)) $(TH.lift routes) |]
+    | otherwise = [| addScript $ $(conE con) $(combineStatics' JS cs routes) |]
