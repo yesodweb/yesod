@@ -3,14 +3,14 @@
 {-# LANGUAGE ExistentialQuantification #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE FunctionalDependencies #-}
-{-# LANGUAGE MultiParamTypeClasses #-}
+
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE TemplateHaskell #-}
 {-# LANGUAGE TypeFamilies #-}
-{-# LANGUAGE TypeSynonymInstances #-}
+
 {-# LANGUAGE ViewPatterns#-}
 
 
@@ -104,5 +104,4 @@ testRequestIO :: HasCallStack => Int -- ^ http status code
             -> Request
             -> Maybe ByteString -- ^ expected body
             -> IO ()
-testRequestIO status req mexpected =
-    assertRequestRaw (toWaiApp App) req status mexpected
+testRequestIO status req = assertRequestRaw (toWaiApp App) req status

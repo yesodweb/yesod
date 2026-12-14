@@ -47,7 +47,7 @@ absCssUrlsProd dir contents =
   where
     toAbsoluteUrl (UrlReference rel) = T.concat
         [ "url('/"
-        , (T.pack $ dir </> T.unpack rel)
+        , T.pack $ dir </> T.unpack rel
         , "')"
         ]
 

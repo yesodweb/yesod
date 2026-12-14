@@ -64,20 +64,20 @@ main = hspecX $ do
 
   describe "Pieces: pathFromPieces" $ do
     it "converts to a file path" $
-      (pathFromPieces "prefix" [Piece "a" "a", Piece "bc" "bc"]) @?= "prefix/a/bc"
+      pathFromPieces "prefix" [Piece "a" "a", Piece "bc" "bc"] @?= "prefix/a/bc"
 
     prop "each piece is in file path" $ \piecesS ->
-      let pieces = map (\p -> Piece p "") piecesS
-      in  all (\p -> ("/" ++ p) `isInfixOf` (pathFromPieces "root" $ pieces)) piecesS
+      let pieces = map (`Piece` "") piecesS
+      in  all (\p -> ("/" ++ p) `isInfixOf` (pathFromPieces "root" pieces)) piecesS
 
   describe "webApp" $ do
     it "403 for unsafe paths" $ webApp $
-      flip mapM_ ["..", "."] $ \path ->
+      Control.Monad.forM_ ["..", "."] $ \path ->
         assertStatus 403 =<<
           request (setRawPathInfo defRequest path)
 
     it "200 for hidden paths" $ webApp $
-      flip mapM_ [".hidden/folder.png", ".hidden/haskell.png"] $ \path ->
+      Control.Monad.forM_ [".hidden/folder.png", ".hidden/haskell.png"] $ \path ->
         assertStatus 200 =<<
           request (setRawPathInfo defRequest path)
 
@@ -94,7 +94,7 @@ main = hspecX $ do
           ssFolder = fileSystemLookup "tests", ssMkRedirect = \_ u -> S8.append "http://www.example.com" u
         }
     it "301 redirect when multiple slashes" $ absoluteApp $
-      flip mapM_ ["/a//b/c", "a//b/c"] $ \path -> do
+      Control.Monad.forM_ ["/a//b/c", "a//b/c"] $ \path -> do
         req <- request (setRawPathInfo defRequest path)
         assertStatus 301 req
         assertHeader "Location" "http://www.example.com/a/b/c" req
@@ -108,7 +108,7 @@ main = hspecX $ do
       assertNoHeader "Last-Modified" req
 
     it "200 when no cache headers and bad cache query string" $ webApp $ do
-      flip mapM_ [Just "cached", Nothing] $ \badETag -> do
+      Control.Monad.forM_ [Just "cached", Nothing] $ \badETag -> do
         req <- request statFile { queryString = [("etag", badETag)] }
         assertStatus 301 req
         assertHeader "Location" "../a/b?etag=1B2M2Y8AsgTpgAmY7PhCfg%3D%3D" req
@@ -122,7 +122,7 @@ main = hspecX $ do
       assertNoHeader "Last-Modified" req
 
     it "200 when invalid in-none-match sent" $ webApp $
-      flip mapM_ ["cached", ""] $ \badETag -> do
+      Control.Monad.forM_ ["cached", ""] $ \badETag -> do
         req <- request statFile { requestHeaders  = [("If-None-Match", badETag)] }
         assertStatus 200 req
         assertHeader "ETag" etag req
@@ -143,13 +143,13 @@ main = hspecX $ do
       resp <- request (setRawPathInfo defRequest "a/")
       assertStatus 200 resp
       let body = simpleBody resp
-      let contains a b = isInfixOf b (L8.unpack a)
+      let contains a b = b `isInfixOf` L8.unpack a
       must $ body `contains` "<img src=\"../.hidden/haskell.png\" />"
       must $ body `contains` "<img src=\"../.hidden/folder.png\" alt=\"Folder\" />"
       must $ body `contains` "<a href=\"b\">b</a>"
 
     it "200 when invalid if-modified-since header" $ fileServerApp $ do
-      flip mapM_ ["123", ""] $ \badDate -> do
+      Control.Monad.forM_ ["123", ""] $ \badDate -> do
         req <- request statFile {
           requestHeaders = [("If-Modified-Since", badDate)]
         }

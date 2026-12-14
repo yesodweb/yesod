@@ -59,21 +59,20 @@ test method path f = it (method ++ " " ++ path) $ do
             { requestMethod = S8.pack method
             , pathInfo = [T.pack path]
             , requestHeaders =
-                if not $ isSuffixOf "json" path then [] else
-                  [("Accept", S8.pack "application/json")]
+                [("Accept", S8.pack "application/json") | not (not $ isSuffixOf "json" path)]
             , httpVersion = H.http11
             }
         f sres
 
 specs :: Spec
 specs = describe "Auth" $ do
-    test "GET" "no-auth" $ \sres -> assertStatus 200 sres
-    test "POST" "no-auth" $ \sres -> assertStatus 200 sres
-    test "GET" "needs-login-html" $ \sres -> assertStatus 303 sres
-    test "POST" "needs-login-html" $ \sres -> assertStatus 303 sres
-    test "GET" "needs-login-json" $ \sres -> assertStatus 401 sres
-    test "POST" "needs-login-json" $ \sres -> assertStatus 401 sres
-    test "GET" "read-only" $ \sres -> assertStatus 200 sres
-    test "POST" "read-only" $ \sres -> assertStatus 403 sres
-    test "GET" "forbidden" $ \sres -> assertStatus 403 sres
-    test "POST" "forbidden" $ \sres -> assertStatus 403 sres
+    test "GET" "no-auth" $ assertStatus 200
+    test "POST" "no-auth" $ assertStatus 200
+    test "GET" "needs-login-html" $ assertStatus 303
+    test "POST" "needs-login-html" $ assertStatus 303
+    test "GET" "needs-login-json" $ assertStatus 401
+    test "POST" "needs-login-json" $ assertStatus 401
+    test "GET" "read-only" $ assertStatus 200
+    test "POST" "read-only" $ assertStatus 403
+    test "GET" "forbidden" $ assertStatus 403
+    test "POST" "forbidden" $ assertStatus 403

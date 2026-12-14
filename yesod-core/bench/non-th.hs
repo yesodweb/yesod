@@ -48,22 +48,22 @@ simple _ = Nothing
 dispatch :: [Text] -> Maybe TestRoute
 dispatch = toDispatch
     [ Route [Static "foo"] False (const (Just Foo))
-    , Route [Static "bar", Dynamic] False (\[_, x] -> (fmap Bar (fromPathPiece x)))
+    , Route [Static "bar", Dynamic] False (\[_, x] -> fmap Bar (fromPathPiece x))
     , Route [Static "baz"] False (const (Just Baz))
     , Route [Static "FOO"] False (const (Just Foo))
-    , Route [Static "BAR", Dynamic] False (\[_, x] -> (fmap Bar (fromPathPiece x)))
+    , Route [Static "BAR", Dynamic] False (\[_, x] -> fmap Bar (fromPathPiece x))
     , Route [Static "BAZ"] False (const (Just Baz))
     , Route [Static "Foo"] False (const (Just Foo))
-    , Route [Static "Bar", Dynamic] False (\[_, x] -> (fmap Bar (fromPathPiece x)))
+    , Route [Static "Bar", Dynamic] False (\[_, x] -> fmap Bar (fromPathPiece x))
     , Route [Static "Baz"] False (const (Just Baz))
     , Route [Static "Xfoo"] False (const (Just Foo))
-    , Route [Static "Xbar", Dynamic] False (\[_, x] -> (fmap Bar (fromPathPiece x)))
+    , Route [Static "Xbar", Dynamic] False (\[_, x] -> fmap Bar (fromPathPiece x))
     , Route [Static "Xbaz"] False (const (Just Baz))
     , Route [Static "XFOO"] False (const (Just Foo))
-    , Route [Static "XBAR", Dynamic] False (\[_, x] -> (fmap Bar (fromPathPiece x)))
+    , Route [Static "XBAR", Dynamic] False (\[_, x] -> fmap Bar (fromPathPiece x))
     , Route [Static "XBAZ"] False (const (Just Baz))
     , Route [Static "XFoo"] False (const (Just Foo))
-    , Route [Static "XBar", Dynamic] False (\[_, x] -> (fmap Bar (fromPathPiece x)))
+    , Route [Static "XBar", Dynamic] False (\[_, x] -> fmap Bar (fromPathPiece x))
     , Route [Static "XBaz"] False (const (Just Baz))
     ]
 

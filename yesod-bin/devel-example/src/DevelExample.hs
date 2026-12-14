@@ -5,6 +5,7 @@ module DevelExample
     , develMain
     ) where
 
+import Control.Monad (unless)
 import Control.Concurrent (threadDelay)
 import Control.Concurrent.Async (race_)
 import Network.HTTP.Types
@@ -27,7 +28,7 @@ prodMain = do
 
 develMain :: IO ()
 develMain = race_ watchTermFile $ do
-    port <- fmap read $ getEnv "PORT"
+    port <- read <$> getEnv "PORT"
     displayPort <- getEnv "DISPLAY_PORT"
     putStrLn $ "Running in development mode on port " ++ show port
     putStrLn $ "But you should connect to port " ++ displayPort
@@ -41,8 +42,6 @@ watchTermFile =
   where
     loop = do
         exists <- doesFileExist "yesod-devel/devel-terminate"
-        if exists
-            then return ()
-            else do
+        Control.Monad.unless exists $ do
                 threadDelay 100000
                 loop

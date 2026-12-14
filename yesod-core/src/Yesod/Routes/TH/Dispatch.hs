@@ -343,7 +343,7 @@ mkDispatchClause tyargs MkDispatchSettings {..} resources = do
     parentBody helperCall = do
         wrap <- askWrap
         if mdsNestedRouteFallthrough
-            then liftQ $ mkGuardedBody helperCall (\match' -> pure (wrap (VarE match')))
+            then liftQ $ mkGuardedBody helperCall (pure . wrap . VarE)
             else do
                 sdc <- asks envSdc
                 liftQ $ do
@@ -414,7 +414,7 @@ mkDispatchClause tyargs MkDispatchSettings {..} resources = do
                     restPath <- newName "restPath"
                     let allDyns = extraParams ++ dyns
                     sub2 <- mkLambda "sub" $ \sub ->
-                        pure $ foldl' (\a b -> a `AppE` b) (VarE (mkName getSub) `AppE` VarE sub) allDyns
+                        pure $ foldl' AppE (VarE (mkName getSub) `AppE` VarE sub) allDyns
                     routeBuilder <- mkLambda "sroute" $ \sroute ->
                         pure $ let thisRoute = applyConPieces name dyns
                                in foldr AppE (AppE thisRoute $ VarE sroute) extraCons
@@ -585,9 +585,8 @@ mkNestedDispatchInstance
     -> (Exp -> Q Exp)
     -> [ResourceTree Type]
     -> Q [Dec]
-mkNestedDispatchInstance routeOpts target master cxt tyargs unwrapper res =
-    mkNestedDispatchInstanceWith TopLevelNested (Just master)
-        routeOpts target cxt tyargs unwrapper res
+mkNestedDispatchInstance routeOpts target master = mkNestedDispatchInstanceWith TopLevelNested (Just master)
+        routeOpts target
 
 -- | The shared body of the top-level ('mkNestedDispatchInstance') and subsite
 -- (@mkNestedSubDispatchInstance@, in "Yesod.Core.Internal.TH") nested-dispatch

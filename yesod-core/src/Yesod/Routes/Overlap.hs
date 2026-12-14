@@ -71,7 +71,7 @@ piecesOverlap _ _ = True
 -- 'String').
 findOverlapNames :: [ResourceTree t] -> [(String, String)]
 findOverlapNames =
-    map go . findOverlapsF . filter fCheck . concatMap Yesod.Routes.Overlap.flatten
+    map go . findOverlapsF . concatMap (filter fCheck . Yesod.Routes.Overlap.flatten)
   where
     go (OverlapF x y) =
         (go' x, go' y)

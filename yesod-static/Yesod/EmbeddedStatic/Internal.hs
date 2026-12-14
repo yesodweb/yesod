@@ -52,7 +52,7 @@ instance RenderRoute EmbeddedStatic where
     renderRoute (EmbeddedResourceR x y) = ("res":x, y)
     renderRoute (EmbeddedWidgetR h) = (["widget",h], [])
 instance ParseRoute EmbeddedStatic where
-    parseRoute (("res":x), y) = Just $ EmbeddedResourceR x y
+    parseRoute ("res":x, y) = Just $ EmbeddedResourceR x y
     parseRoute (["widget",h], _) = Just $ EmbeddedWidgetR h
     parseRoute _ = Nothing
 
@@ -138,7 +138,7 @@ staticContentHelper getStatic staticR minify ext _ ct = do
         hash' = Just $ T.encodeUtf8 hash
         filename = T.concat [hash, ".", ext]
         content = case ext of
-                    "js" -> either (const ct) id $ minify ct
+                    "js" -> fromRight ct $ minify ct
                     _    -> ct
         file = File
                 { fileGetSize = fromIntegral $ BL.length content
@@ -148,7 +148,7 @@ staticContentHelper getStatic staticR minify ext _ ct = do
                 , fileGetModified = Nothing
                 }
     liftIO $ atomicModifyIORef' wIORef $ \m ->
-        (M.insertWith (\old _ -> old) filename file m, ())
+        (M.insertWith (const) filename file m, ())
 
     return $ Just $ Right (staticR $ EmbeddedWidgetR filename, [])
 

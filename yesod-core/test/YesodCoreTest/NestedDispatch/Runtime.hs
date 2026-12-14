@@ -115,14 +115,12 @@ testRequestIO :: HasCallStack => Int -- ^ http status code
             -> Request
             -> Maybe ByteString -- ^ expected body
             -> IO ()
-testRequestIO status req mexpected =
-    assertRequestRaw (toWaiApp App) req status mexpected
+testRequestIO status req = assertRequestRaw (toWaiApp App) req status
 
 test :: String -- ^ accept header
      -> ByteString -- ^ expected body
      -> Spec
-test accept expected =
-    testRequest 200 (acceptRequest accept) expected
+test accept = testRequest 200 (acceptRequest accept)
 
 acceptRequest :: String -> Request
 acceptRequest accept = defaultRequest
@@ -574,7 +572,7 @@ specs = do
             it "works with args" $ do
                 toParentRoute () (ParentR 1 (Child1R "hello"))
                     `shouldBe`
-                        (ParentR 1 (Child1R "hello"))
+                        ParentR 1 (Child1R "hello")
         describe "ParentR" $ do
             it "works" $ do
                 toParentRoute 3 (Child1R "Hello")

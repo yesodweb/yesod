@@ -56,11 +56,11 @@ tokenSpecs = describe "Yesod.Internal.Request.parseWaiRequest (reqToken)" $ do
     it "generates a new token for sessions without token" generateToken
 
 noDisabledToken :: Bool
-noDisabledToken = reqToken r == Nothing where
+noDisabledToken = isNothing (reqToken r) where
   r = parseWaiRequest' defaultRequest mempty False 1000
 
 ignoreDisabledToken :: Bool
-ignoreDisabledToken = reqToken r == Nothing where
+ignoreDisabledToken = isNothing (reqToken r) where
   r = parseWaiRequest' defaultRequest (singleton "_TOKEN" "old") False 1000
 
 useOldToken :: Bool
@@ -68,7 +68,7 @@ useOldToken = reqToken r == Just "old" where
   r = parseWaiRequest' defaultRequest (singleton "_TOKEN" "old") True 1000
 
 generateToken :: Bool
-generateToken = reqToken r /= Nothing where
+generateToken = Data.Maybe.isJust (reqToken r) where
   r = parseWaiRequest' defaultRequest (singleton "_TOKEN" "old") True 1000
 
 

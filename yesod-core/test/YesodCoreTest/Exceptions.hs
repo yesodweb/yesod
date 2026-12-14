@@ -36,7 +36,7 @@ instance Yesod Y where
     errorHandler x = defaultErrorHandler x
 
 getRootR :: Handler ()
-getRootR = error "FOOBAR" >> return ()
+getRootR = Control.Monad.void (error "FOOBAR")
 
 getRedirR :: Handler ()
 getRedirR = do

@@ -1,9 +1,9 @@
 {-# LANGUAGE MultiParamTypeClasses #-}
-{-# LANGUAGE OverloadedStrings #-}
-{-# LANGUAGE QuasiQuotes #-}
-{-# LANGUAGE TemplateHaskell #-}
+
+
+
 {-# LANGUAGE TypeFamilies #-}
-{-# LANGUAGE ViewPatterns #-}
+
 
 -- | Leaf handlers for the grandchild parent @Child0R@ of the
 -- "YesodCoreTest.NestedDispatch.Runtime" demo. Non-obvious: this module defines /only/

@@ -1,4 +1,4 @@
-{-# LANGUAGE TemplateHaskell #-}
+
 
 -- | Shared fixtures for "Route.MissingFocusTargetSpec". The resource tree and
 -- bogus type live here (a separate module) so that the spec can use them inside

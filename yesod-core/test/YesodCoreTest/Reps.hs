@@ -70,8 +70,7 @@ testRequest status req expected = it (S8.unpack $ fromJust $ lookup "Accept" $ r
 test :: String -- ^ accept header
      -> ByteString -- ^ expected body
      -> Spec
-test accept expected =
-    testRequest 200 (acceptRequest accept) expected
+test accept = testRequest 200 (acceptRequest accept)
 
 acceptRequest :: String -> Request
 acceptRequest accept = defaultRequest

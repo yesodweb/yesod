@@ -79,5 +79,5 @@ spec = describe "missing focus target" $ do
             isNothing (findNestedRoute bogusName sampleTree)
                 `shouldBe` True
         it "returns the subtree for a target present in the tree" $
-            (fmap (map resourceTreeName . snd) (findNestedRoute "ParentR" sampleTree))
+            fmap (map resourceTreeName . snd) (findNestedRoute "ParentR" sampleTree)
                 `shouldBe` Just ["ChildR"]

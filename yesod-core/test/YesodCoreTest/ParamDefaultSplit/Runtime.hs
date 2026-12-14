@@ -63,8 +63,7 @@ testRequestIO
     -> H.Method
     -> Maybe L.ByteString
     -> IO ()
-testRequestIO status path method mexpected =
-    assertRequestFor (PolyD ()) method status path mexpected
+testRequestIO status path method = assertRequestFor (PolyD ()) method status path
 
 specs :: Spec
 specs = describe "parameterized site, default opts, nested route split across modules" $ do

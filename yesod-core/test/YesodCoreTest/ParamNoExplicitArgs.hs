@@ -63,8 +63,7 @@ testRequestIO
     -> H.Method
     -> Maybe L.ByteString
     -> IO ()
-testRequestIO status path method mexpected =
-    assertRequestFor (PNoArgs :: PNoArgs ()) method status path mexpected
+testRequestIO status path method = assertRequestFor (PNoArgs :: PNoArgs ()) method status path
 
 specs :: Spec
 specs = describe "parameterized foundation invoked without explicit type args" $ do
@@ -75,6 +74,14 @@ specs = describe "parameterized foundation invoked without explicit type args" $
     it "404 on unknown nested suffix (dispatch commits at the parent prefix)" $
         testRequestIO 404 ["sub", "oops"] "GET" Nothing
     it "parseRoute commits at the parent prefix: a child miss is Nothing, not the later overlapping sibling" $
+        -- The regression: with overlap checking off the flat inline codegen let
+        -- this fall through to @CatchAllR@, so parseRoute returned @Just
+        -- (CatchAllR "oops")@ while dispatch returned 404 — they disagreed for
+        -- the same request. Commit-on-parent-prefix makes parseRoute agree.
+        -- The regression: with overlap checking off the flat inline codegen let
+        -- this fall through to @CatchAllR@, so parseRoute returned @Just
+        -- (CatchAllR "oops")@ while dispatch returned 404 — they disagreed for
+        -- the same request. Commit-on-parent-prefix makes parseRoute agree.
         -- The regression: with overlap checking off the flat inline codegen let
         -- this fall through to @CatchAllR@, so parseRoute returned @Just
         -- (CatchAllR "oops")@ while dispatch returned 404 — they disagreed for

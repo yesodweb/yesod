@@ -1,5 +1,5 @@
-{-# LANGUAGE DeriveFunctor #-}
-{-# LANGUAGE DeriveFoldable #-}
+
+
 {-# LANGUAGE DeriveTraversable #-}
 {-# LANGUAGE DeriveLift #-}
 
@@ -168,4 +168,4 @@ flatten =
     go front check' (ResourceLeaf (Resource a b c _ check)) =
         [FlatResource (front []) a b c (check' && check)]
     go front check' (ResourceParent name check attrs pieces children) =
-        concatMap (go (front . ((ParentDetails name pieces attrs):)) (check && check')) children
+        concatMap (go (front . (ParentDetails name pieces attrs:)) (check && check')) children

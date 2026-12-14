@@ -66,7 +66,7 @@ module Yesod.Form.Functions
 import Yesod.Form.Types
 import Data.Text (Text, pack)
 import qualified Data.Text as T
-import Control.Arrow (second)
+import Control.Arrow ( second, first )
 import Control.Monad.Trans.Class
 import Control.Monad.Trans.RWS (ask, get, put, runRWST, tell, evalRWST, local, mapRWST)
 import Control.Monad.Trans.Writer (runWriterT, writer)
@@ -76,15 +76,14 @@ import qualified Data.Aeson as A
 import Data.Byteable (constEqBytes)
 import qualified Data.ByteString.Lazy as BL
 import Text.Blaze (Markup, toMarkup)
-#define Html Markup
-#define toHtml toMarkup
+
+
 import Yesod.Core
 import Network.Wai (Request, requestMethod, rawPathInfo)
 import Data.Maybe (listToMaybe, fromMaybe)
 import qualified Data.Map as Map
 import qualified Data.Text.Encoding as TE
 import qualified Data.Text.Encoding.Error as TEE
-import Control.Arrow (first)
 
 -- | Get a unique identifier.
 newFormIdent :: Monad m => MForm m Text
@@ -118,12 +117,12 @@ aFormToForm (AForm aform) = do
 askParams :: Monad m => MForm m (Maybe Env)
 askParams = do
     (x, _, _) <- ask
-    return $ liftM fst x
+    return $ fmap fst x
 
 askFiles :: Monad m => MForm m (Maybe FileEnv)
 askFiles = do
     (x, _, _) <- ask
-    return $ liftM snd x
+    return $ fmap snd x
 
 -- | Converts a form field into monadic form 'WForm'. This field requires a
 -- value and will return 'FormFailure' if left empty.
@@ -200,7 +199,7 @@ mreq :: (RenderMessage site FormMessage, HandlerSite m ~ site, MonadHandler m)
      -> FieldSettings site  -- ^ settings for this field
      -> Maybe a             -- ^ optional default value
      -> MForm m (FormResult a, FieldView site)
-mreq field fs mdef = mreqMsg field fs MsgValueRequired mdef
+mreq field fs = mreqMsg field fs MsgValueRequired
 
 -- | Same as @mreq@ but with your own message to be rendered in case the value
 -- is not provided.
@@ -255,7 +254,7 @@ rawFieldInputRef = do
 lookupRawFieldInput :: MonadHandler m => Text -> m [Text]
 lookupRawFieldInput name = do
     ref <- rawFieldInputRef
-    Map.findWithDefault [] name `liftM` liftIO (readIORef ref)
+    Map.findWithDefault [] name fmap liftIO (readIORef ref)
 
 mhelper :: (site ~ HandlerSite m, MonadHandler m)
         => Field m a
@@ -291,13 +290,13 @@ mhelper Field {..} FieldSettings {..} mdef onMissing onFound isReq = do
                             Nothing -> (onMissing site langs, Left "")
                             Just x -> (onFound x, Right x)
     return (res, FieldView
-        { fvLabel = toHtml $ mr2 fsLabel
-        , fvTooltip = fmap toHtml $ fmap mr2 fsTooltip
+        { fvLabel = toMarkup $ mr2 fsLabel
+        , fvTooltip = fmap (toMarkup . mr2) fsTooltip
         , fvId = theId
         , fvInput = fieldView theId name fsAttrs val isReq
         , fvErrors =
             case res of
-                FormFailure [e] -> Just $ toHtml e
+                FormFailure [e] -> Just $ toMarkup e
                 _ -> Nothing
         , fvRequired = isReq
         })
@@ -324,7 +323,7 @@ areqMsg :: (RenderMessage site msg, HandlerSite m ~ site, MonadHandler m)
         -> msg                 -- ^ message to use in case value is Nothing
         -> Maybe a             -- ^ optional default value
         -> AForm m a
-areqMsg f fs msg = formToAForm . liftM (second return) . mreqMsg f fs msg
+areqMsg f fs msg = formToAForm . fmap (second return) . mreqMsg f fs msg
 
 -- | Applicative equivalent of 'mopt'.
 aopt :: MonadHandler m
@@ -332,7 +331,7 @@ aopt :: MonadHandler m
      -> FieldSettings (HandlerSite m)
      -> Maybe (Maybe a)
      -> AForm m (Maybe a)
-aopt a b = formToAForm . liftM (second return) . mopt a b
+aopt a b = formToAForm . fmap (second return) . mopt a b
 
 runFormGeneric :: Monad m
                => MForm m a
@@ -352,14 +351,14 @@ runFormGeneric form site langs env = evalRWST form (env, site, langs) (IntSingle
 -- the form submit to a POST page. In such a case, both the GET and POST
 -- handlers should use 'runFormPost'.
 runFormPost :: (RenderMessage (HandlerSite m) FormMessage, MonadResource m, MonadHandler m)
-            => (Html -> MForm m (FormResult a, xml))
+            => (Markup -> MForm m (FormResult a, xml))
             -> m ((FormResult a, xml), Enctype)
 runFormPost form = do
     env <- postEnv
     postHelper form env
 
 postHelper  :: (MonadHandler m, RenderMessage (HandlerSite m) FormMessage)
-            => (Html -> MForm m (FormResult a, xml))
+            => (Markup -> MForm m (FormResult a, xml))
             -> Maybe (Env, FileEnv)
             -> m ((FormResult a, xml), Enctype)
 postHelper form env = do
@@ -391,9 +390,9 @@ postHelper form env = do
 -- general usage, you can stick with @runFormPost@.
 generateFormPost
     :: (RenderMessage (HandlerSite m) FormMessage, MonadHandler m)
-    => (Html -> MForm m (FormResult a, xml))
+    => (Markup -> MForm m (FormResult a, xml))
     -> m (xml, Enctype)
-generateFormPost form = first snd `liftM` postHelper form Nothing
+generateFormPost form = first snd fmap postHelper form Nothing
 
 -- | Run a form for the Post\/Redirect\/Get pattern, so that invalid input
 -- and its validation errors survive a redirect.
@@ -417,7 +416,7 @@ generateFormPost form = first snd `liftM` postHelper form Nothing
 --   no token check is performed on a replay). If nothing is stashed, this
 --   behaves like 'generateFormPost' (the result is 'FormMissing').
 --
--- > getRegisterR :: Handler Html
+-- > getRegisterR :: Handler Markup
 -- > getRegisterR = do
 -- >     ((_res, widget), enctype) <- runFormPRG personForm
 -- >     defaultLayout
@@ -426,7 +425,7 @@ generateFormPost form = first snd `liftM` postHelper form Nothing
 -- >                 ^{widget}
 -- >         |]
 -- >
--- > postRegisterR :: Handler Html
+-- > postRegisterR :: Handler Markup
 -- > postRegisterR = do
 -- >     ((res, _widget), _enctype) <- runFormPRG personForm
 -- >     case res of
@@ -476,7 +475,7 @@ generateFormPost form = first snd `liftM` postHelper form Nothing
 -- @since 1.7.10
 runFormPRG
     :: (RenderMessage (HandlerSite m) FormMessage, MonadResource m, MonadHandler m)
-    => (Html -> MForm m (FormResult a, xml))
+    => (Markup -> MForm m (FormResult a, xml))
     -> m ((FormResult a, xml), Enctype)
 runFormPRG form = do
     req <- getRequest
@@ -517,7 +516,7 @@ newtype PRGStash = PRGStash (Maybe Env)
 -- replayed submission was already checked by 'postHelper' when it was
 -- stashed, and this run is a re-render, not a submission.
 replayHelper :: MonadHandler m
-             => (Html -> MForm m a)
+             => (Markup -> MForm m a)
              -> Env
              -> m (a, Enctype)
 replayHelper form env = do
@@ -546,7 +545,7 @@ postEnv = do
             return $ Just (p', Map.unionsWith (++) $ map (\(k, v) -> Map.singleton k [v]) f)
 
 runFormPostNoToken :: MonadHandler m
-                   => (Html -> MForm m a)
+                   => (Markup -> MForm m a)
                    -> m (a, Enctype)
 runFormPostNoToken form = do
     langs <- languages
@@ -555,10 +554,10 @@ runFormPostNoToken form = do
     runFormGeneric (form mempty) m langs env
 
 runFormGet :: MonadHandler m
-           => (Html -> MForm m a)
+           => (Markup -> MForm m a)
            -> m (a, Enctype)
 runFormGet form = do
-    gets <- liftM reqGetParams getRequest
+    gets <- fmap reqGetParams getRequest
     let env =
             case lookup getKey gets of
                 Nothing -> Nothing
@@ -571,13 +570,13 @@ runFormGet form = do
 -- Since 1.3.11
 generateFormGet'
     :: MonadHandler m
-    => (Html -> MForm m (FormResult a, xml))
+    => (Markup -> MForm m (FormResult a, xml))
     -> m (xml, Enctype)
-generateFormGet' form = first snd `liftM` getHelper form Nothing
+generateFormGet' form = first snd fmap getHelper form Nothing
 
 {-# DEPRECATED generateFormGet "Will require RenderMessage in next version of Yesod" #-}
 generateFormGet :: MonadHandler m
-                => (Html -> MForm m a)
+                => (Markup -> MForm m a)
                 -> m (a, Enctype)
 generateFormGet form = getHelper form Nothing
 
@@ -585,7 +584,7 @@ getKey :: Text
 getKey = "_hasdata"
 
 getHelper :: MonadHandler m
-          => (Html -> MForm m a)
+          => (Markup -> MForm m a)
           -> Maybe (Env, FileEnv)
           -> m (a, Enctype)
 getHelper form env = do
@@ -619,9 +618,9 @@ getHelper form env = do
 identifyForm
   :: Monad m
   => Text -- ^ Form identification string.
-  -> (Html -> MForm m (FormResult a, WidgetFor (HandlerSite m) ()))
-  -> (Html -> MForm m (FormResult a, WidgetFor (HandlerSite m) ()))
-identifyForm identVal form = \fragment -> do
+  -> (Markup -> MForm m (FormResult a, WidgetFor (HandlerSite m) ()))
+  -> (Markup -> MForm m (FormResult a, WidgetFor (HandlerSite m) ()))
+identifyForm identVal form fragment = do
     -- Create hidden <input>.
     let fragment' =
           [shamlet|
@@ -651,7 +650,7 @@ identifyFormKey = "_formid"
 
 type FormRender m a =
        AForm m a
-    -> Html
+    -> Markup
     -> MForm m (FormResult a, WidgetFor (HandlerSite m) ())
 
 renderTable, renderDivs, renderDivsNoLabels :: Monad m => FormRender m a
@@ -786,7 +785,7 @@ checkMMap f inv field = field
         case e1 of
             Left msg -> return $ Left msg
             Right Nothing -> return $ Right Nothing
-            Right (Just a) -> liftM (either (Left . SomeMessage) (Right . Just)) $ f a
+            Right (Just a) -> fmap (either (Left . SomeMessage) (Right . Just)) $ f a
     , fieldView = \i n a eres req -> fieldView field i n a (fmap inv eres) req
     }
 
@@ -794,7 +793,7 @@ checkMMap f inv field = field
 customErrorMessage :: Monad m => SomeMessage (HandlerSite m) -> Field m a -> Field m a
 customErrorMessage msg field = field
     { fieldParse = \ts fs ->
-        liftM (either (const $ Left msg) Right)
+        fmap (either (const $ Left msg) Right)
       $ fieldParse field ts fs
     }
 

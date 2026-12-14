@@ -21,8 +21,7 @@ import Yesod.Routes.TH.Internal
 -- 'Just' carries the rendered mismatch message (phrased for a 'SubsiteCall').
 check :: String -> String -> Int -> Int -> Maybe String
 check sub route subArgs routeArity =
-    fmap (arityMismatchMessage SubsiteCall) $
-        checkNestedSubArity
+    arityMismatchMessage SubsiteCall <$> checkNestedSubArity
             (SubsiteName sub)
             (RouteName route)
             (SubsiteArity subArgs)

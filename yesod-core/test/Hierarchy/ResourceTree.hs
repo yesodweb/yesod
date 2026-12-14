@@ -1,4 +1,4 @@
-{-# language TemplateHaskell #-}
+
 {-# language QuasiQuotes #-}
 
 -- | Shared resource tree + foundation type for the @Hierarchy@ split-codegen

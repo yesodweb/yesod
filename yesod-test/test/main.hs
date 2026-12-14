@@ -189,7 +189,7 @@ main = hspec $ do
                     addBareGetParam "goo+car%41<&caz"
                 statusIs 200
                 -- They pass through the server correctly.
-                let pctEnc c = "%" <> (map toUpper $ showHex (fromEnum c) "")
+                let pctEnc c = "%" <> map toUpper (showHex (fromEnum c) "")
                     plus = pctEnc '+'
                     pct  = pctEnc '%'
                     lt   = pctEnc '<'
@@ -471,7 +471,7 @@ main = hspec $ do
             testSetCookie Cookie.defaultSetCookie { Cookie.setCookieName = "key" }
             get ("cookie/check-no-cookie" :: Text)
             statusIs 422
-            testModifyCookies (\_ -> Map.empty)
+            testModifyCookies (const Map.empty)
             get ("cookie/check-no-cookie" :: Text)
             statusIs 200
     describe "CSRF with cookies/headers" $ yesodSpec defaultRoutedApp $ do
@@ -524,7 +524,7 @@ main = hspec $ do
 
             request $ do
                 setMethod "POST"
-                setUrl $ ResourcesR
+                setUrl ResourcesR
                 addPostParam "foo" "bar"
                 addTokenFromCookie
             statusIs 201
@@ -611,8 +611,8 @@ app = liteApp $ do
             Just foo -> return foo
     onStatic "query" . dispatchTo $
         T.pack . B8.unpack . rawQueryString <$> waiRequest
-    onStatic "redirect301" $ dispatchTo $ redirectWith status301 ("/redirectTarget" :: Text) >> return ()
-    onStatic "redirect303" $ dispatchTo $ redirectWith status303 ("/redirectTarget" :: Text) >> return ()
+    onStatic "redirect301" $ dispatchTo $ Control.Monad.void (redirectWith status301 ("/redirectTarget" :: Text))
+    onStatic "redirect303" $ dispatchTo $ Control.Monad.void (redirectWith status303 ("/redirectTarget" :: Text))
     onStatic "redirectTarget" $ dispatchTo $ return ("we have been successfully redirected" :: Text)
     onStatic "form" $ dispatchTo $ do
         ((mfoo, widget), _) <- runFormPost
@@ -679,19 +679,15 @@ app = liteApp $ do
         let actual   = lookup "Content-Type" headers
             expected = lookup "Expected-Content-Type" headers
 
-        if actual == expected
-            then return ()
-            else sendResponseStatus unsupportedMediaType415 ()
+        Control.Monad.unless (actual == expected) $ sendResponseStatus unsupportedMediaType415 ()
     onStatic "checkBasicAuth" $ dispatchTo $ do
         headers <- requestHeaders <$> waiRequest
         let authHeader = lookup "Authorization" headers
 
         -- Copied from the Wikipedia Aladdin:OpenSesame example
-        if authHeader == Just "Basic QWxhZGRpbjpPcGVuU2VzYW1l"
-            then return ()
-            else sendResponseStatus status403 ()
+        Control.Monad.unless (authHeader == Just "Basic QWxhZGRpbjpPcGVuU2VzYW1l") $ sendResponseStatus status403 ()
     onStatic "get-json-response" $ dispatchTo $ do
-        (sendStatusJSON status200 ([1] :: [Integer])) :: LiteHandler Value
+        sendStatusJSON status200 ([1] :: [Integer]) :: LiteHandler Value
     onStatic "get-json-wrong-content-type" $ dispatchTo $ do
         return ("[1]" :: Text)
 
@@ -751,9 +747,7 @@ cookieApp = liteApp $ do
             return ()
         onStatic "check-no-cookie" $ dispatchTo $ do
             mCookie <- lookupCookie "key"
-            if isNothing mCookie
-                then return ()
-                else sendResponseStatus status422 ()
+            Control.Monad.unless (isNothing mCookie) $ sendResponseStatus status422 ()
 
 instance Yesod RoutedApp where
     yesodMiddleware = defaultYesodMiddleware . defaultCsrfMiddleware
@@ -788,8 +782,7 @@ getResourceR i = defaultLayout
 
 getIntegerR :: Handler Text
 getIntegerR = do
-    app <- getYesod
-    pure $ T.pack $ show (routedAppInteger app)
+    T.pack . show . routedAppInteger <$> getYesod
 
 getMultiParamR :: Handler Html
 getMultiParamR = do

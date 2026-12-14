@@ -32,7 +32,7 @@ methods :: [String] -> Dispatch Type
 methods = Methods Nothing
 
 parent :: String -> [Piece Type] -> [ResourceTree Type] -> ResourceTree Type
-parent name pieces = ResourceParent name True mempty pieces
+parent name = ResourceParent name True mempty
 
 fooParent :: ResourceTree Type
 fooParent =
@@ -54,6 +54,14 @@ spec = describe "generateParseRouteClause (nested parseRoute codegen in PureQ)" 
         snd (run mempty (leaf "BarR" [Static "bar"] (methods ["GET"]))) `shouldBe` mempty
 
     it "is reproducible: re-running the same tree yields an identical clause (names and all)" $
+        -- The PureQ counter resets to 0 each run, so the deterministic binders
+        -- make the whole Clause '=='. Under Q's 'newName' the uniques would
+        -- differ between runs — this equality is exactly what going through the
+        -- pure 'Quote' instance buys the tests.
+        -- The PureQ counter resets to 0 each run, so the deterministic binders
+        -- make the whole Clause '=='. Under Q's 'newName' the uniques would
+        -- differ between runs — this equality is exactly what going through the
+        -- pure 'Quote' instance buys the tests.
         -- The PureQ counter resets to 0 each run, so the deterministic binders
         -- make the whole Clause '=='. Under Q's 'newName' the uniques would
         -- differ between runs — this equality is exactly what going through the

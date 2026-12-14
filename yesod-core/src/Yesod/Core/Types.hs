@@ -27,7 +27,8 @@ import           Control.Exception                  (Exception)
 import           Control.Monad                      (ap)
 import           Control.Monad.IO.Class             (MonadIO (liftIO))
 import           Control.Monad.Logger               (LogLevel, LogSource,
-                                                     MonadLogger (..))
+                                                     MonadLogger(..),
+                                                     MonadLoggerIO(..))
 import           Control.Monad.Primitive            (PrimMonad (..))
 import           Control.Monad.Trans.Resource       (MonadResource (..), InternalState, runInternalState, MonadThrow (..), ResourceT)
 import           Data.ByteString                    (ByteString)
@@ -65,7 +66,6 @@ import           Yesod.Routes.Class                 (RenderRoute (..), ParseRout
 import           Control.Monad.Reader               (MonadReader (..))
 import Control.DeepSeq (NFData (rnf))
 import Yesod.Core.TypeCache (TypeMap, KeyedTypeMap)
-import Control.Monad.Logger (MonadLoggerIO (..))
 import UnliftIO (MonadUnliftIO (..), SomeException)
 
 import Yesod.Core.Types.ErrorResponse
@@ -420,7 +420,7 @@ instance PrimMonad (WidgetFor site) where
 -- | @since 1.4.38
 instance MonadUnliftIO (WidgetFor site) where
   {-# INLINE withRunInIO #-}
-  withRunInIO inner = WidgetFor $ \x -> inner $ flip unWidgetFor x
+  withRunInIO inner = WidgetFor $ inner . flip unWidgetFor
 instance MonadReader (WidgetData site) (WidgetFor site) where
     ask = WidgetFor return
     local f (WidgetFor g) = WidgetFor $ g . f
@@ -458,7 +458,7 @@ instance MonadReader (HandlerData site site) (HandlerFor site) where
 -- | @since 1.4.38
 instance MonadUnliftIO (HandlerFor site) where
   {-# INLINE withRunInIO #-}
-  withRunInIO inner = HandlerFor $ \x -> inner $ flip unHandlerFor x
+  withRunInIO inner = HandlerFor $ inner . flip unHandlerFor
 
 instance MonadThrow (HandlerFor site) where
     throwM = liftIO . throwM
@@ -471,7 +471,7 @@ instance MonadLogger (HandlerFor site) where
         rheLog (handlerEnv hd) a b c (toLogStr d)
 
 instance MonadLoggerIO (HandlerFor site) where
-    askLoggerIO = HandlerFor $ \hd -> return (rheLog (handlerEnv hd))
+    askLoggerIO = HandlerFor $ return . rheLog . handlerEnv
 
 instance Monoid (UniqueList x) where
     mempty = UniqueList id
@@ -527,7 +527,7 @@ instance MonadReader (HandlerData child master) (SubHandlerFor child master) whe
 -- | @since 1.4.38
 instance MonadUnliftIO (SubHandlerFor child master) where
   {-# INLINE withRunInIO #-}
-  withRunInIO inner = SubHandlerFor $ \x -> inner $ flip unSubHandlerFor x
+  withRunInIO inner = SubHandlerFor $ inner . flip unSubHandlerFor
 
 instance MonadThrow (SubHandlerFor child master) where
     throwM = liftIO . throwM

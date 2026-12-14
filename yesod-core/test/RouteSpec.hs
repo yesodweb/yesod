@@ -2,14 +2,14 @@
 {-# LANGUAGE ExistentialQuantification #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE FunctionalDependencies #-}
-{-# LANGUAGE MultiParamTypeClasses #-}
+
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE TemplateHaskell #-}
 {-# LANGUAGE TypeFamilies #-}
-{-# LANGUAGE TypeSynonymInstances #-}
+
 {-# LANGUAGE ViewPatterns#-}
 
 -- | Entry point ('main') for the @test-routes@ suite — the pure-routing tests
@@ -72,7 +72,7 @@ getMySubParam :: MyApp -> Int -> MySubParam
 getMySubParam _ = MySubParam
 
 do
-    texts <- pure "[Text]"
+    let texts = "[Text]"
     let resLeaves = map ResourceLeaf
             [ Resource "RootR" [] (Methods Nothing ["GET"]) ["foo", "bar"] True
             , Resource "BlogPostR" [Static "blog", Dynamic "Text"] (Methods Nothing ["GET", "POST"]) [] True

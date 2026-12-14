@@ -33,21 +33,21 @@ spec :: Spec
 spec = do
     describe "route attrs present" $ do
         it "has no route attrs on parent" $ do
-            let parentDetails = concat $ frParentDetails <$> flatten routeNoAttributes
+            let parentDetails = concatMap frParentDetails (flatten routeNoAttributes)
             let attrs = (\detail -> (pdName detail, pdAttrs detail)) <$> parentDetails
             Set.fromList attrs
                 `shouldBe`
-                    Set.fromList 
+                    Set.fromList
                         [ ("OneR", Set.empty)
                         , ("TwoR", Set.empty)
                         , ("ThreeR", Set.empty)
                         ]
         it "has route attrs on parent" $ do
-            let parentDetails = concat $ frParentDetails <$> flatten routeWithAttributes
+            let parentDetails = concatMap frParentDetails (flatten routeWithAttributes)
             let attrs = (\detail -> (pdName detail, pdAttrs detail)) <$> parentDetails
             Set.fromList attrs
                 `shouldBe`
-                    Set.fromList 
+                    Set.fromList
                         [ ("OneR", Set.empty)
                         , ("TwoR", Set.fromList ["x", "z"])
                         , ("ThreeR", Set.singleton "y")

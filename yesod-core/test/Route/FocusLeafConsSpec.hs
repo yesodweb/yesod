@@ -37,8 +37,7 @@ data App = App
 $(do
     let leaf name pieces =
             ResourceLeaf (Resource name pieces (Methods Nothing ["GET"]) [] True)
-        parent name pieces =
-            ResourceParent name True mempty pieces
+        parent name = ResourceParent name True mempty
         routes =
             [ leaf "FocusHomeR" []
             , parent "FocusNestR" []

@@ -27,11 +27,9 @@ import Control.Monad.Logger (Loc, LogSource, LogLevel (LevelError), liftLoc)
 import System.Log.FastLogger (LogStr, toLogStr)
 import Language.Haskell.TH.Syntax (qLocation)
 
-#ifndef WINDOWS
 import qualified System.Posix.Signals as Signal
 import Control.Concurrent (forkIO, killThread)
 import Control.Concurrent.MVar (newEmptyMVar, putMVar, takeMVar)
-#endif
 
 -- | Run your app, taking environment and port settings from the
 --   commandline.
@@ -50,7 +48,7 @@ defaultMain load getApp = do
     runSettings
         ( setPort (appPort config)
         $ setHost (appHost config)
-        $ defaultSettings
+          defaultSettings
         ) app
 
 type LogFunc = Loc -> LogSource -> LogLevel -> LogStr -> IO ()
@@ -72,8 +70,7 @@ defaultMainLog load getApp = do
             $(qLocation >>= liftLoc)
             "yesod"
             LevelError
-            (toLogStr $ "Exception from Warp: " ++ show e))
-        $ defaultSettings
+            (toLogStr $ "Exception from Warp: " ++ show e)) defaultSettings
         ) app
   where
     shouldLog' = Warp.defaultShouldDisplayException
