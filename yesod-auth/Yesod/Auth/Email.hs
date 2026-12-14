@@ -124,11 +124,7 @@ import qualified Crypto.Hash                   as H
 import qualified Crypto.Nonce                  as Nonce
 import           Data.Aeson.Types              (Parser, Result (..), parseMaybe,
                                                 withObject, (.:?))
-#if MIN_VERSION_crypton(1,1,0)
 import           "ram" Data.ByteArray          (convert)
-#else
-import           "memory" Data.ByteArray       (convert)
-#endif
 import           Data.ByteString.Base16        as B16
 import           Data.Maybe                    (isJust)
 import           Data.Text                     (Text)

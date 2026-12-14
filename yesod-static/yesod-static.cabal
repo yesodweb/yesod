@@ -45,7 +45,6 @@ library
                    , hashable              >= 1.1
                    , hjsmin
                    , http-types            >= 0.7
-                   , memory
                    , ram                   >= 0.21 && < 0.23
                    , mime-types            >= 0.1
                    , process
@@ -107,7 +106,6 @@ test-suite tests
                    , filepath
                    , hjsmin
                    , http-types
-                   , memory
                    , ram
                    , mime-types
                    , process
