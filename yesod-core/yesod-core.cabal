@@ -45,7 +45,6 @@ library
                    , entropy
                    , fast-logger           >= 2.2
                    , http-types            >= 0.7
-                   , memory
                    , monad-logger          >= 0.3.10   && < 0.4
                    , mtl
                    , parsec                >= 2        && < 3.2
@@ -192,7 +191,6 @@ test-suite test-routes
                  , fast-logger
                  , hspec
                  , http-types
-                 , memory
                  , monad-logger
                  , mtl
                  , parsec
@@ -356,7 +354,6 @@ test-suite tests
                   , primitive
                   , case-insensitive
                   , wai-logger
-                  , memory
                   , unix-compat
                   , auto-update
                   , vector

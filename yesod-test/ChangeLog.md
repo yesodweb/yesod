@@ -1,5 +1,9 @@
 # ChangeLog for yesod-test
 
+## 1.7.0.4
+
+* Drop the dependency on the unmaintained `memory` package; `addBasicAuthHeader` now uses `base64-bytestring`. [#1942](https://github.com/yesodweb/yesod/pull/1942)
+
 ## 1.7.0.3
 
 * Adopt the `runFormPRG` integration tests from yesod-form's test

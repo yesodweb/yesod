@@ -3,6 +3,7 @@
 ## 1.7.0.1
 
 * The `encoding` dependency (used by `typedContentToSnippet` to decode GB18030/windows-1251/Shift_JIS/Windows-31J content snippets) is now gated off Windows, where it fails to build. On Windows those charsets fall back to utf-8-lenient decoding; behavior is unchanged on other platforms. [#1924](https://github.com/yesodweb/yesod/pull/1924)
+* Drop the dependency on the unmaintained `memory` package. CSRF tokens are now compared with a local constant-time function. [#1942](https://github.com/yesodweb/yesod/pull/1942)
 
 ## 1.7.0.0
 

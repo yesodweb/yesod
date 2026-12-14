@@ -233,7 +233,8 @@ import qualified Data.ByteString.Lazy          as L
 import qualified Data.Map                      as Map
 import qualified Data.HashMap.Strict           as HM
 
-import           Data.ByteArray                (constEq)
+import           Data.Bits                     (xor, (.|.))
+import           Data.List                     (foldl')
 
 import           Control.Arrow                 ((***))
 import qualified Data.ByteString.Char8         as S8
@@ -1697,6 +1698,10 @@ validCsrf :: Maybe Text -> Maybe S.ByteString -> Bool
 validCsrf (Just token) (Just param) = encodeUtf8 token `constEq` param
 validCsrf Nothing            _param = True
 validCsrf (Just _token)     Nothing = False
+
+-- | Compare two 'S.ByteString's in time that depends only on their lengths.
+constEq :: S.ByteString -> S.ByteString -> Bool
+constEq a b = S.length a == S.length b && foldl' (.|.) 0 (S.zipWith xor a b) == 0
 
 data CSRFExpectation = CSRFHeader Text (Maybe Text) -- Key/Value
                      | CSRFParam Text (Maybe Text) -- Key/Value
