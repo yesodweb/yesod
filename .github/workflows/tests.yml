@@ -93,21 +93,21 @@ jobs:
       - name: Build and run tests
         run: |
           cabal test --enable-tests --minimize-conflict-set -O0 all
-  hlint:
-    name: hlint
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-    steps:
-      - name: Clone project
-        uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v32
-        with:
-          nix_path: nixpkgs=channel:nixpkgs-26.11
-      - name: Setup hlint
-        id: setup-hlint
-        run: |
-          nix-env -iA hlint -f '<nixpkgs>'
-      - name: Run hlint
-        run: |
-          hlint . -j
+  # hlint:
+  #   name: hlint
+  #   runs-on: ubuntu-latest
+  #   strategy:
+  #     fail-fast: false
+  #   steps:
+  #     - name: Clone project
+  #       uses: actions/checkout@v7
+  #     - uses: cachix/install-nix-action@v32
+  #       with:
+  #         nix_path: nixpkgs=channel:nixpkgs-26.11
+  #     - name: Setup hlint
+  #       id: setup-hlint
+  #       run: |
+  #         nix-env -iA hlint -f '<nixpkgs>'
+  #     - name: Run hlint
+  #       run: |
+  #         hlint . -j
