@@ -21,7 +21,7 @@ flag network-uri
 
 library
     default-language: Haskell2010
-    build-depends:   base                    >= 4.11      && < 5
+    build-depends:   base                    >= 4.16      && < 5
                    , aeson                   >= 0.7
                    , attoparsec-aeson        >= 2.1
                    , authenticate            >= 1.3.4

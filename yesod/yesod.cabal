@@ -18,7 +18,7 @@ library
     if os(windows)
         cpp-options: -DWINDOWS
 
-    build-depends:   base                      >= 4.11     && < 5
+    build-depends:   base                      >= 4.16     && < 5
                    , aeson
                    , bytestring
                    , conduit                   >= 1.3

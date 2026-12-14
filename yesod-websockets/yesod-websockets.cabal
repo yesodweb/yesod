@@ -15,7 +15,7 @@ extra-source-files:  README.md ChangeLog.md
 library
   default-language:    Haskell2010
   exposed-modules:     Yesod.WebSockets
-  build-depends:       base              >= 4.10 && < 5
+  build-depends:       base              >= 4.16 && < 5
                      , conduit           >= 1.3
                      , mtl
                      , transformers      >= 0.2
