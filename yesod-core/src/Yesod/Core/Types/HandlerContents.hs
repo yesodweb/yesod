@@ -26,7 +26,7 @@ instance Show HandlerContents where
       = mconcat [ "HCContent "
                 , show (status, t)
                 , " ("
-                , fromMaybe "" $ TL.unpack <$> typedContentToSnippet tc 1000
+                , maybe "" TL.unpack (typedContentToSnippet tc 1000)
                 , ")"
                 ]
     show (HCError e) = "HCError " ++ show e

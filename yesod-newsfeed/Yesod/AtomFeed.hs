@@ -68,7 +68,7 @@ template Feed {..} render =
         : Element "updated" Map.empty [NodeContent $ formatW3 feedUpdated]
         : Element "id" Map.empty [NodeContent $ render feedLinkHome]
         : Element "author" Map.empty [NodeElement $ Element "name" Map.empty [NodeContent feedAuthor]]
-        : map (flip entryTemplate render) feedEntries
+        : map (`entryTemplate` render) feedEntries
         ++
         case feedLogo of
             Nothing -> []
@@ -77,8 +77,8 @@ template Feed {..} render =
 entryCategoryTemplate :: EntryCategory -> Element
 entryCategoryTemplate (EntryCategory mdomain mlabel category) =
   Element "category" (Map.fromList ([("term",category)]
-                                   ++ (maybe [] (\d -> [("scheme",d)]) mdomain)
-                                   ++ (maybe [] (\l -> [("label",l)])  mlabel)
+                                   ++ maybe [] (\d -> [("scheme",d)]) mdomain
+                                   ++ maybe [] (\l -> [("label",l)])  mlabel
                                    )
 
                      ) []

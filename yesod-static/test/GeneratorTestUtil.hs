@@ -31,7 +31,7 @@ testEntry name _ _ e | ebHaskellName e /= (mkName <$> name) =
 testEntry _ loc _ e  | ebLocation e /= loc =
     [| GenError ("location " ++ $(litE $ stringL $ show $ ebLocation e)) |]
 testEntry _ _ act e = do
-    expected <- fmap stripCR $ runIO act
+    expected <- stripCR <$> runIO act
     actual <- fmap stripCR $ runIO $ ebProductionContent e
     if expected == actual
         then [| GenSuccessWithDevel $(ebDevelReload e) |]
@@ -52,11 +52,11 @@ testEntries a b = listE $ zipWith f a' b'
     where
         a' = sortBy (\(_,l1,_) (_,l2,_) -> compare l1 l2) a
         b' = sortBy (\e1 e2 -> ebLocation e1 `compare` ebLocation e2) b
-        f (name, loc, ct) e = testEntry name loc ct e
+        f (name, loc, ct) = testEntry name loc ct
 
 -- | Use this at runtime to assert the 'GenTestResult' is OK
 assertGenResult :: HasCallStack
-                => (IO BL.ByteString) -- ^ expected development content
+                => IO BL.ByteString -- ^ expected development content
                 -> GenTestResult -- ^ test result created at compile time
                 -> Assertion
 assertGenResult _ (GenError e) = assertFailure ("invalid " ++ e)

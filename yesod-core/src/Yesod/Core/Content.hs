@@ -3,7 +3,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE Rank2Types #-}
 {-# LANGUAGE StandaloneDeriving #-}
-{-# LANGUAGE TypeSynonymInstances #-}
 
 module Yesod.Core.Content
     ( -- * Content
@@ -243,7 +242,7 @@ contentTypeTypes = second tailEmpty . B.break (== _slash) . simpleContentType
     tailEmpty x = if B.null x then "" else B.tail x
 
 instance HasContentType a => HasContentType (DontFullyEvaluate a) where
-    getContentType = getContentType . liftM unDontFullyEvaluate
+    getContentType = getContentType . fmap unDontFullyEvaluate
 
 instance ToContent a => ToContent (DontFullyEvaluate a) where
     toContent (DontFullyEvaluate a) = ContentDontEvaluate $ toContent a

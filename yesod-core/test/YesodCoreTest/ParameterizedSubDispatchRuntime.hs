@@ -139,8 +139,7 @@ testRequestIO
     -> H.Method          -- ^ request method
     -> Maybe L.ByteString -- ^ expected body (Nothing = don't check)
     -> IO ()
-testRequestIO status path method mexpected =
-    assertRequestFor App method status path mexpected
+testRequestIO status path method = assertRequestFor App method status path
 
 specs :: Spec
 specs = describe "opt-out (backwards-compat) parameterized nested routes" $ do

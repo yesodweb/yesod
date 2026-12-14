@@ -4,7 +4,7 @@
 {-# LANGUAGE MultiParamTypeClasses #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RankNTypes #-}
-{-# LANGUAGE TemplateHaskell #-}
+
 {-# LANGUAGE TypeFamilies #-}
 
 module Yesod.Core.Internal.TH
@@ -205,7 +205,7 @@ mkYesodGeneral = mkYesodGeneralOpts defaultOpts
 -- when the resulting tree is forced. This is the single 'String'-to-'Type'
 -- boundary: callers downstream only ever handle @['ResourceTree' 'Type']@.
 parseResourceTypes :: [ResourceTree String] -> Q [ResourceTree Type]
-parseResourceTypes = traverse (traverse (\s -> dropBracketM s >>= parseTypeM))
+parseResourceTypes = traverse (traverse (dropBracketM >=> parseTypeM))
 
 -- | Generate a @YesodSubDispatchNested@ instance for a nested route within a
 -- subsite, for hand-written split-route modules (see the subsite-splitting

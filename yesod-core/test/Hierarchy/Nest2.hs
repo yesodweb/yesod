@@ -24,5 +24,5 @@ do
             pure []
 
 mkRenderRouteInstanceOpts (setFocusOnNestedRoute "Nest2" defaultOpts) [] NoTyArgs (ConT ''Hierarchy) hierarchyResourcesWithType
-mkRouteAttrsInstanceFor [] (ConT ''Nest2) "Nest2" $ hierarchyResourcesWithType
-mkParseRouteInstanceFor "Nest2" $ hierarchyResourcesWithType
+mkRouteAttrsInstanceFor [] (ConT ''Nest2) "Nest2" hierarchyResourcesWithType
+mkParseRouteInstanceFor "Nest2" hierarchyResourcesWithType

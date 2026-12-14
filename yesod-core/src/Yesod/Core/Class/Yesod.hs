@@ -756,8 +756,7 @@ formatLogMessage :: IO ZonedDate
                  -> IO LogStr
 formatLogMessage getdate loc src level msg = do
     now <- getdate
-    return $ mempty
-        `mappend` toLogStr now
+    return $ toLogStr now
         `mappend` " ["
         `mappend` (case level of
             LevelOther t -> toLogStr t
@@ -770,8 +769,7 @@ formatLogMessage getdate loc src level msg = do
         `mappend` sourceSuffix
         `mappend` "\n"
     where
-    sourceSuffix = if loc_package loc == "<unknown>" then "" else mempty
-        `mappend` " @("
+    sourceSuffix = if loc_package loc == "<unknown>" then "" else " @("
         `mappend` toLogStr (fileLocationToString loc)
         `mappend` ")"
 

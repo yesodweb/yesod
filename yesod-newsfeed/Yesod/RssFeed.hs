@@ -64,7 +64,7 @@ template Feed {..} render =
         : Element "description" Map.empty [NodeContent $ toStrict $ renderHtml feedDescription]
         : Element "lastBuildDate" Map.empty [NodeContent $ formatRFC822 feedUpdated]
         : Element "language" Map.empty [NodeContent feedLanguage]
-        : map (flip entryTemplate render) feedEntries
+        : map (`entryTemplate` render) feedEntries
         ++
         case feedLogo of
             Nothing -> []

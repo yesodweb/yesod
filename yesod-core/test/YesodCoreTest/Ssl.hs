@@ -1,7 +1,7 @@
 {-# LANGUAGE MultiParamTypeClasses #-}
 {-# LANGUAGE OverloadedStrings #-}
-{-# LANGUAGE QuasiQuotes #-}
-{-# LANGUAGE TemplateHaskell #-}
+
+
 {-# LANGUAGE TypeFamilies #-}
 
 module YesodCoreTest.Ssl ( sslOnlySpec, unsecSpec, sameSiteSpec ) where
@@ -44,7 +44,7 @@ cookieShouldSatisfy name spec response =
             , " but found more than one"
             ]
   where
-    matchesName c = (Cookie.setCookieName c) == C8.pack name
+    matchesName c = Cookie.setCookieName c == C8.pack name
     cookiesIn r =
       DL.map
         (Cookie.parseSetCookie . snd)

@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
-{-# LANGUAGE TemplateHaskell #-}
+
 
 -- | Shared route tree + foundation datatype for the parameterized
 -- focus-split fixture ("YesodCoreTest.ParamFocusSplit.Runtime" and its

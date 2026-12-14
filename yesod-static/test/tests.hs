@@ -1,4 +1,4 @@
-{-# LANGUAGE OverloadedStrings #-}
+
 
 import Test.Hspec
 import YesodStaticTest (specs)

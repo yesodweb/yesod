@@ -139,7 +139,7 @@ embedDirAt loc dir = do
 -- | Concatinate a list of files and embed it at the location.  Equivalent to passing @return@ to
 --   'concatFilesWith'.
 concatFiles :: Location -> [FilePath] -> Generator
-concatFiles loc files = concatFilesWith loc return files
+concatFiles loc = concatFilesWith loc return
 
 -- | Concatinate a list of files into a single 'BL.ByteString', run the resulting content through the given
 --   function, embed it at the given location, and create a haskell variable name for the route based on
@@ -151,7 +151,7 @@ concatFiles loc files = concatFilesWith loc return files
 concatFilesWith :: Location -> (BL.ByteString -> IO BL.ByteString) -> [FilePath] -> Generator
 concatFilesWith loc process files = do
     let load = do putStrLn $ "Creating " ++ loc
-                  BL.concat <$> mapM BL.readFile files >>= process
+                  mapM BL.readFile files >>= process . BL.concat
         expFiles = listE $ map (litE . stringL) files
         expCt = [| BL.concat <$> mapM BL.readFile $expFiles |]
         mime = defaultMimeLookup $ T.pack loc
@@ -164,7 +164,7 @@ concatFilesWith loc process files = do
 
 -- | Convienient rexport of 'minifym' with a type signature to work with 'concatFilesWith'.
 jasmine :: BL.ByteString -> IO BL.ByteString
-jasmine ct = return $ either (const ct) id $ minifym ct
+jasmine ct = return $ fromRight ct $ minifym ct
 
 -- | Use <https://github.com/mishoo/UglifyJS2 UglifyJS2> to compress javascript.
 -- Assumes @uglifyjs@ is located in the path and uses options @[\"-m\", \"-c\"]@
@@ -231,7 +231,7 @@ tryCompressTools (p:ps) x = do
     mres <- try $ p x
     case mres of
         Left (err :: SomeException) -> do
-            putStrLn $ show err
+            print err
             tryCompressTools ps x
         Right res -> return res
 
@@ -242,9 +242,9 @@ pathToName :: FilePath -> Name
 pathToName f = routeName
     where
       replace c
-        | 'A' <= c && c <= 'Z' = c
-        | 'a' <= c && c <= 'z' = c
-        | '0' <= c && c <= '9' = c
+        | isAsciiUpper c = c
+        | isAsciiLower c = c
+        | isDigit c = c
         | otherwise = '_'
       name = map replace f
       routeName = mkName $

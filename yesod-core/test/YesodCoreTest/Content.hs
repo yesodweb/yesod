@@ -22,27 +22,27 @@ specs :: Spec
 specs = describe "typedContentToSnippet" $ do
     it "does not serialize content that is apparently binary data" $ do
       let content = fakeUtf8Content "application/octet-stream" "fake"
-      (typedContentToSnippet content 100) `shouldBe` Nothing
+      typedContentToSnippet content 100 `shouldBe` Nothing
 
     it "serializes UTF-8 encoded JSON" $ do
       let content = fakeUtf8Content "application/json; charset=utf-8" "[1,2,3]"
-      (typedContentToSnippet content 100) `shouldBe` (Just "[1,2,3]")
+      typedContentToSnippet content 100 `shouldBe` Just "[1,2,3]"
 
     it "serializes text with no specified encoding" $ do
       let content = fakeUtf8Content "text/css" "fake"
-      (typedContentToSnippet content 100) `shouldBe` (Just "fake")
+      typedContentToSnippet content 100 `shouldBe` Just "fake"
 
     it "serializes RSS with no specified encoding" $ do
       let content = fakeUtf8Content "application/rss" "fake"
-      (typedContentToSnippet content 100) `shouldBe` (Just "fake")
+      typedContentToSnippet content 100 `shouldBe` Just "fake"
 
     it "serializes Atom feeds with no specified encoding" $ do
       let content = fakeUtf8Content "application/atom" "fake"
-      (typedContentToSnippet content 100) `shouldBe` (Just "fake")
+      typedContentToSnippet content 100 `shouldBe` Just "fake"
 
     it "truncates long snippets" $ do
       let content = fakeUtf8Content "application/json; charset=utf-8" "[1,2,3]"
-      (typedContentToSnippet content 2) `shouldBe` (Just "[1...+ 5")
+      typedContentToSnippet content 2 `shouldBe` Just "[1...+ 5"
 
     -- GB18030, windows-1251, Shift_JIS and Windows-31J are all ASCII
     -- supersets, so an ASCII payload encodes identically under each. These
@@ -52,16 +52,16 @@ specs = describe "typedContentToSnippet" $ do
     -- which is also ASCII-identical, so the expected output is unchanged.
     it "serializes GB18030-labelled text" $ do
       let content = fakeUtf8Content "application/json; charset=GB18030" "[1,2,3]"
-      (typedContentToSnippet content 100) `shouldBe` (Just "[1,2,3]")
+      typedContentToSnippet content 100 `shouldBe` Just "[1,2,3]"
 
     it "serializes windows-1251-labelled text" $ do
       let content = fakeUtf8Content "application/json; charset=windows-1251" "[1,2,3]"
-      (typedContentToSnippet content 100) `shouldBe` (Just "[1,2,3]")
+      typedContentToSnippet content 100 `shouldBe` Just "[1,2,3]"
 
     it "serializes Shift_JIS-labelled text" $ do
       let content = fakeUtf8Content "application/json; charset=Shift_JIS" "[1,2,3]"
-      (typedContentToSnippet content 100) `shouldBe` (Just "[1,2,3]")
+      typedContentToSnippet content 100 `shouldBe` Just "[1,2,3]"
 
     it "serializes Windows-31J-labelled text" $ do
       let content = fakeUtf8Content "application/json; charset=Windows-31J" "[1,2,3]"
-      (typedContentToSnippet content 100) `shouldBe` (Just "[1,2,3]")
+      typedContentToSnippet content 100 `shouldBe` Just "[1,2,3]"

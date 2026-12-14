@@ -84,12 +84,12 @@ findAttributeBySelector html query attr =
 
 -- Run a compiled query on Html, returning a list of matching Html fragments.
 runQuery :: Cursor -> [[SelectorGroup]] -> [Cursor]
-runQuery html query = concatMap (runGroup html) query
+runQuery html = concatMap (runGroup html)
 
 runGroup :: Cursor -> [SelectorGroup] -> [Cursor]
 runGroup c [] = [c]
-runGroup c (DirectChildren s:gs) = concatMap (flip runGroup gs) $ c $/ selectors s
-runGroup c (DeepChildren s:gs) = concatMap (flip runGroup gs) $ c $// selectors s
+runGroup c (DirectChildren s:gs) = concatMap (`runGroup` gs) $ c $/ selectors s
+runGroup c (DeepChildren s:gs) = concatMap (`runGroup` gs) $ c $// selectors s
 
 selectors :: [Selector] -> Cursor -> [Cursor]
 selectors ss c

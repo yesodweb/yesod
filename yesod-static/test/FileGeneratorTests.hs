@@ -85,12 +85,10 @@ fileGenSpecs = do
             BL.filter (/= 13) out `shouldBe` "Hello World\n"
 
         it "tryCompressTools" $ do
-            out <- flip tryCompressTools "abcdef"
-                            [ const $ throwIO $ ErrorCall "An expected error"
+            out <- tryCompressTools [ const $ throwIO $ ErrorCall "An expected error"
                             , const $ return "foo"
                             , const $ return "bar"
-                            ]
+                            ] "abcdef"
             assertEqual "" "foo" out
-            out2 <- flip tryCompressTools "abcdef"
-                            [ const $ throwIO $ ErrorCall "An expected error"]
+            out2 <- tryCompressTools [ const $ throwIO $ ErrorCall "An expected error"] "abcdef"
             assertEqual "" "abcdef" out2

@@ -1,5 +1,5 @@
 {-# LANGUAGE FlexibleContexts #-}
-{-# LANGUAGE OverloadedStrings #-}
+
 
 -- | Provides for getting input from either GET or POST params without
 -- generating HTML forms. For more information, see:
@@ -28,7 +28,7 @@ type DText = [Text] -> [Text]
 -- (usually your @Handler@). Can compose this using its @Applicative@ instance.
 newtype FormInput m a = FormInput { unFormInput :: HandlerSite m -> [Text] -> Env -> FileEnv -> m (Either DText a) }
 instance Monad m => Functor (FormInput m) where
-    fmap a (FormInput f) = FormInput $ \c d e e' -> liftM (either Left (Right . a)) $ f c d e e'
+    fmap a (FormInput f) = FormInput $ \c d e e' -> fmap (fmap a) $ f c d e e'
 instance Monad m => Applicative (FormInput m) where
     pure = FormInput . const . const . const . const . return . Right
     (FormInput f) <*> (FormInput x) = FormInput $ \c d e e' -> do
@@ -80,7 +80,7 @@ runInputGetResult = fmap (either FormFailure FormSuccess) . runInputGetHelper
 
 runInputGetHelper :: MonadHandler m => FormInput m a -> m (Either [Text] a)
 runInputGetHelper (FormInput f) = do
-    env <- liftM (toMap . reqGetParams) getRequest
+    env <- fmap (toMap . reqGetParams) getRequest
     m <- getYesod
     l <- languages
     emx <- f m l env Map.empty
@@ -101,7 +101,7 @@ runInputPostResult = fmap (either FormFailure FormSuccess) . runInputPostHelper
 
 runInputPostHelper :: MonadHandler m => FormInput m a -> m (Either [Text] a)
 runInputPostHelper (FormInput f) = do
-    (env, fenv) <- liftM (toMap *** toMap) runRequestBody
+    (env, fenv) <- fmap (toMap *** toMap) runRequestBody
     m <- getYesod
     l <- languages
-    fmap (either (Left . ($ [])) Right) $ f m l env fenv
+    either (Left . ($ [])) Right <$> f m l env fenv

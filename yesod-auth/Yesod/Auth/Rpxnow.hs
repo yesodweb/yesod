@@ -48,9 +48,9 @@ $newline never
                 Creds "rpxnow" ident
                 $ maybe id (\x -> (:) ("verifiedEmail", x))
                     (lookup "verifiedEmail" extra)
-                $ maybe id (\x -> (:) ("displayName", x))
-                    (fmap pack $ getDisplayName $ map (unpack *** unpack) extra)
-                  []
+                $ maybe id ((:) . ("displayName",) . pack)
+                    (getDisplayName $ map (unpack *** unpack) extra)
+                    []
         setCredsRedirect creds
     dispatch _ _ = notFound
 

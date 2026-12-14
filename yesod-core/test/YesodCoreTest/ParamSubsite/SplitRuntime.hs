@@ -88,8 +88,7 @@ testRequestIO
     -> H.Method
     -> Maybe L.ByteString
     -> IO ()
-testRequestIO status path method mexpected =
-    assertRequestFor App method status path mexpected
+testRequestIO status path method = assertRequestFor App method status path
 
 specs :: Spec
 specs = describe "parameterized subsite, nested routes split across modules" $ do

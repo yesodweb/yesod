@@ -20,9 +20,9 @@ mkYesod "App" [parseRoutes|
 |]
 
 instance Yesod App where
-    yesodMiddleware = defaultYesodMiddleware . (sslOnlyMiddleware 120)
+    yesodMiddleware = defaultYesodMiddleware . sslOnlyMiddleware 120
     makeSessionBackend _ = strictSameSiteSessions $
-        fmap Just $ defaultClientSessionBackend 120 CS.defaultKeyFile
+        (Just <$> defaultClientSessionBackend 120 CS.defaultKeyFile)
 
 getHomeR :: Handler Html
 getHomeR = defaultLayout

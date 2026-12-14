@@ -17,13 +17,12 @@ import Yesod.Form.Functions
 import Yesod.Form.Fields (checkBoxField)
 import Yesod.Core
 import Control.Monad.Trans.RWS (get, put, ask)
-import Data.Maybe (fromMaybe)
+import Data.Maybe ( fromMaybe, listToMaybe )
 import Data.Text.Read (decimal)
 import Control.Monad (liftM)
 import Data.Either (partitionEithers)
 import Data.Traversable (sequenceA)
 import qualified Data.Map as Map
-import Data.Maybe (listToMaybe)
 
 down :: Monad m => Int -> MForm m ()
 down 0 = return ()
@@ -68,14 +67,14 @@ inputList label fixXml single mdef = formToAForm $ do
                 _ -> Nothing
     let vals =
             case menv of
-                Nothing -> map Just $ fromMaybe [] mdef
+                Nothing -> maybe [] (map Just) mdef
                 Just (env, _) ->
-                    let toAdd = maybe False (const True) $ Map.lookup addName env
+                    let toAdd = Data.Maybe.isJust $ Map.lookup addName env
                         count' = fromMaybe 0 $ Map.lookup countName env >>= listToMaybe >>= readInt
                         count = (if toAdd then 1 else 0) + count'
                      in replicate count Nothing
     let count = length vals
-    (res, xmls, views) <- liftM fixme $ mapM (withDelete . single) vals
+    (res, xmls, views) <- fmap fixme $ mapM (withDelete . single) vals
     up 1
     return (res, [FieldView
         { fvLabel = label

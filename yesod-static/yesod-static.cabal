@@ -27,7 +27,7 @@ extra-source-files:
 
 library
     default-language: Haskell2010
-    build-depends:   base                  >= 4.11     && < 5
+    build-depends:   base                  >= 4.16     && < 5
                    , async
                    , attoparsec            >= 0.10
                    , base64-bytestring     >= 0.1.0.1
@@ -45,7 +45,6 @@ library
                    , hashable              >= 1.1
                    , hjsmin
                    , http-types            >= 0.7
-                   , memory
                    , ram                   >= 0.21 && < 0.23
                    , mime-types            >= 0.1
                    , process
@@ -107,7 +106,6 @@ test-suite tests
                    , filepath
                    , hjsmin
                    , http-types
-                   , memory
                    , ram
                    , mime-types
                    , process

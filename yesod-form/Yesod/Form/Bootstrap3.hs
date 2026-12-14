@@ -228,7 +228,7 @@ instance IsString msg => IsString (BootstrapSubmit msg) where
 bootstrapSubmit
     :: (RenderMessage site msg, HandlerSite m ~ site, MonadHandler m)
     => BootstrapSubmit msg -> AForm m ()
-bootstrapSubmit = formToAForm . liftM (second return) . mbootstrapSubmit
+bootstrapSubmit = formToAForm . fmap (second return) . mbootstrapSubmit
 
 
 -- | Same as 'bootstrapSubmit' but for monadic forms.  This isn't

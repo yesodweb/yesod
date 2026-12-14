@@ -1,5 +1,5 @@
 {-# LANGUAGE FlexibleInstances #-}
-{-# LANGUAGE KindSignatures #-}
+
 {-# LANGUAGE PolyKinds #-}
 
 -- | Datatypes and a stand-in probe class for "Route.InstanceProbeSpec", in

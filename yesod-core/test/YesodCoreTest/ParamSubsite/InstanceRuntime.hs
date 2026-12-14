@@ -93,8 +93,7 @@ testRequestIO
     -> H.Method
     -> Maybe L.ByteString
     -> IO ()
-testRequestIO status path method mexpected =
-    assertRequestFor App method status path mexpected
+testRequestIO status path method = assertRequestFor App method status path
 
 specs :: Spec
 specs = describe "mkYesodSubDispatchInstance (parameterized subsite, opt-in subroutes)" $ do

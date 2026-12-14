@@ -77,9 +77,7 @@ caseHelper name path body statusChunked statusNonChunked = describe name $ do
         , requestHeaders =
             ("content-type", "application/x-www-form-urlencoded") :
 
-            if includeLength
-                then [("content-length", S8.pack $ show $ S.length body)]
-                else []
+            ([("content-length", S8.pack $ show $ S.length body) | includeLength])
         , requestMethod = "POST"
         , requestBodyLength =
             if includeLength

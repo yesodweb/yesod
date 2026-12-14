@@ -19,5 +19,5 @@ mkRenderRouteInstanceOpts
     NoTyArgs
     (ConT ''Hierarchy)
     hierarchyResourcesWithType
-mkRouteAttrsInstanceFor [] (ConT ''NestInner) "NestInner" $ hierarchyResourcesWithType
-mkParseRouteInstanceFor "NestInner" $ hierarchyResourcesWithType
+mkRouteAttrsInstanceFor [] (ConT ''NestInner) "NestInner" hierarchyResourcesWithType
+mkParseRouteInstanceFor "NestInner" hierarchyResourcesWithType

@@ -22,8 +22,6 @@ mkRenderRouteInstanceOpts
 mkRouteAttrsInstanceFor
     []
     (ConT ''AdminR)
-    "AdminR"
-    $ hierarchyResourcesWithType
+    "AdminR" hierarchyResourcesWithType
 mkParseRouteInstanceFor
-    "AdminR"
-    $ hierarchyResourcesWithType
+    "AdminR" hierarchyResourcesWithType

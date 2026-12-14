@@ -67,8 +67,7 @@ testRequestIO
     -> H.Method
     -> Maybe L.ByteString
     -> IO ()
-testRequestIO status path method mexpected =
-    assertRequestFor (PApp :: PApp ()) method status path mexpected
+testRequestIO status path method = assertRequestFor (PApp :: PApp ()) method status path
 
 specs :: Spec
 specs = describe "parameterized top-level site, nested routes split with setFocusOnNestedRoute" $ do

@@ -53,13 +53,13 @@ parseUrl = do
     P.takeTill (== '\'')
 
 checkForUrl :: T.Text -> T.Text -> EithUrl
-checkForUrl n@("background-image") v = parseBackgroundImage n v
-checkForUrl n@("src") v = parseBackgroundImage n v
+checkForUrl n@"background-image" v = parseBackgroundImage n v
+checkForUrl n@"src" v = parseBackgroundImage n v
 checkForUrl n v = (n, Left v)
 
 -- | Check if a given CSS attribute is a background image referencing a local file
 checkForImage :: T.Text -> T.Text -> EithUrl
-checkForImage n@("background-image") v = parseBackgroundImage n v
+checkForImage n@"background-image" v = parseBackgroundImage n v
 checkForImage n v = (n, Left v)
 
 parseBackgroundImage :: T.Text -> T.Text -> EithUrl

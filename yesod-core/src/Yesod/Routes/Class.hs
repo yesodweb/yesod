@@ -73,7 +73,7 @@ instance (RenderRoute site) => RenderRouteNested (Route site) where
     type ParentSite (Route site) = site
     type ParentArgs (Route site) = ()
 
-    renderRouteNested () a = renderRoute a
+    renderRouteNested () = renderRoute
 
 class RenderRoute a => ParseRoute a where
     parseRoute :: ([Text], [(Text, Text)]) -- ^ The path of the URL split on forward slashes, and a list of query parameters with their associated value.

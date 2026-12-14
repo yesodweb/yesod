@@ -4,7 +4,7 @@
 {-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE TemplateHaskell #-}
 {-# LANGUAGE TypeFamilies #-}
-{-# LANGUAGE TypeSynonymInstances #-}
+
 
 import Yesod.Core
 import Yesod.Form
@@ -30,8 +30,7 @@ mkYesod "HelloForms" [parseRoutes|
 /file FileR GET POST
 |]
 
-myForm = fixType $ runFormGet $ renderDivs $ pure (,,,,,,,,,,,,)
-    <*> pure "pure works!"
+myForm = fixType $ runFormGet $ renderDivs $ ((,,,,,,,,,,,,) <$> pure "pure works!")
     <*> areq boolField "Bool field" Nothing
     <*> aopt boolField "Opt bool field" Nothing
     <*> areq textField "Text field" Nothing
@@ -93,19 +92,18 @@ getMassR = do
     <a href=@{RootR}>See the regular form
 |]
 
-myValidForm = fixType $ runFormGet $ renderTable $ pure (,,)
-    <*> areq (check (\x ->
+myValidForm = fixType $ runFormGet $ renderTable $ ((,,) <$> areq (check (\x ->
             if T.length x < 3
                 then Left ("Need at least 3 letters" :: Text)
                 else Right x
               ) textField)
-            "Name" Nothing
+            "Name" Nothing)
     <*> areq (checkBool (>= 18) ("Must be 18 or older" :: Text) intField)
             "Age" Nothing
     <*> areq (checkM inPast dayField) "Anniversary" Nothing
   where
     inPast x = do
-        now <- liftIO $ getCurrentTime
+        now <- liftIO getCurrentTime
         return $ if utctDay now < x
                     then Left ("Need a date in the past" :: Text)
                     else Right x
@@ -125,8 +123,7 @@ getValidR = do
 
 main = toWaiApp HelloForms >>= run 3000
 
-fileForm = renderTable $ pure (,)
-    <*> (FileInfo' <$> areq fileField "Required file" Nothing)
+fileForm = renderTable $ ((,) <$> (FileInfo' <$> areq fileField "Required file" Nothing))
     <*> (fmap FileInfo' <$> aopt fileField "Optional file" Nothing)
 
 newtype FileInfo' = FileInfo' FileInfo

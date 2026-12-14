@@ -71,8 +71,7 @@ testRequestIO
     -> H.Method
     -> Maybe L.ByteString
     -> IO ()
-testRequestIO status path method mexpected =
-    assertRequestFor (Poly ()) method status path mexpected
+testRequestIO status path method = assertRequestFor (Poly ()) method status path
 
 specs :: Spec
 specs = describe "top-level parameterized site, opted into nested discovery" $ do

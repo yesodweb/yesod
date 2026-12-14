@@ -124,12 +124,9 @@ import qualified Crypto.Hash                   as H
 import qualified Crypto.Nonce                  as Nonce
 import           Data.Aeson.Types              (Parser, Result (..), parseMaybe,
                                                 withObject, (.:?))
-#if MIN_VERSION_crypton(1,1,0)
 import           "ram" Data.ByteArray          (convert)
-#else
-import           "memory" Data.ByteArray       (convert)
-#endif
 import           Data.ByteString.Base16        as B16
+import           Data.Functor
 import           Data.Maybe                    (isJust)
 import           Data.Text                     (Text)
 import qualified Data.Text                     as T
@@ -161,7 +158,7 @@ verifyURLHasSetPassText = "has-set-pass"
 -- @since 1.4.5
 verifyR :: Text -> Text -> Bool -> AuthRoute -- FIXME
 verifyR eid verkey hasSetPass = PluginR "email" path
-    where path = "verify":eid:verkey:(if hasSetPass then [verifyURLHasSetPassText] else [])
+    where path = "verify":eid:verkey:([verifyURLHasSetPassText | hasSetPass])
 
 type Email = Text
 type VerKey = Text
@@ -306,7 +303,7 @@ class ( YesodAuth site
     --
     -- @since 1.6.12.0
     afterPasswordRouteHandler :: AuthHandler site (Route site)
-    afterPasswordRouteHandler = getYesod >>= pure . afterPasswordRoute
+    afterPasswordRouteHandler = getYesod Data.Functor.<&> afterPasswordRoute
 
     -- | Route to send user to after verification with a password
     --
@@ -718,12 +715,11 @@ getVerifyR lid key hasSetPass = do
                         addMessageI "success" msgAv
                         redirectRoute <- if hasSetPass
                             then do
-                              y <- getYesod
-                              return $ afterVerificationWithPass y
+                              afterVerificationWithPass <$> getYesod
                             else do
                               tp <- getRouteToParent
                               return $ tp setpassR
-                        fmap asHtml $ redirect redirectRoute
+                        asHtml <$> redirect redirectRoute
                       provideJsonMessage $ mr msgAv
         _ -> invalidKey mr
   where
@@ -923,7 +919,7 @@ postPasswordR = do
         res <- runInputPostResult $ (,)
             <$> ireq textField "new"
             <*> ireq textField "confirm"
-        let creds = if (isJust jcreds)
+        let creds = if isJust jcreds
                     then getNewConfirm jcreds
                     else case res of
                            FormSuccess res' -> Just res'
@@ -948,7 +944,7 @@ postPasswordR = do
                      selectRep $ do
                          provideRep $ do
                             route <- afterPasswordRouteHandler
-                            fmap asHtml $ redirect route
+                            asHtml <$> redirect route
                          provideJsonMessage (mr msgOk)
 
 saltLength :: Int
@@ -1001,5 +997,5 @@ setLoginLinkKey aid = do
 -- See https://github.com/yesodweb/yesod/issues/1245 for discussion on this
 -- use of unsafePerformIO.
 defaultNonceGen :: Nonce.Generator
-defaultNonceGen = unsafePerformIO (Nonce.new)
+defaultNonceGen = unsafePerformIO Nonce.new
 {-# NOINLINE defaultNonceGen #-}

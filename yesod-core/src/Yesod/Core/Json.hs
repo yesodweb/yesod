@@ -220,7 +220,7 @@ acceptsJson :: MonadHandler m => m Bool
 acceptsJson =  (maybe False ((== "application/json") . B8.takeWhile (/= ';'))
             .  listToMaybe
             .  reqAccept)
-           `liftM` getRequest
+           `fmap` getRequest
 
 -- | Given the @Content-Type@ header, returns if it is JSON.
 --

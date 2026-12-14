@@ -90,7 +90,7 @@ instance YesodSubDispatch EmbeddedStatic master where
 -- | Create the haskell variable for the link to the entry
 mkRoute :: ComputedEntry -> Q [Dec]
 mkRoute (ComputedEntry { cHaskellName = Nothing }) = return []
-mkRoute (c@ComputedEntry { cHaskellName = Just name }) = do
+mkRoute c@ComputedEntry { cHaskellName = Just name } = do
     routeType <- [t| Route EmbeddedStatic |]
     link <- [| $(cLink c) |]
     return [ SigD name routeType
@@ -135,7 +135,7 @@ mkEmbeddedStatic dev esName gen = do
     computed <- runIO $ mapM (if dev then devEmbed else prodEmbed) entries
 
     let settings = Static.mkSettings $ return $ map cStEntry computed
-        devExtra = listE $ catMaybes $ map ebDevelExtraFiles entries
+        devExtra = listE $ mapMaybe ebDevelExtraFiles entries
         ioRef  = [| unsafePerformIO $ newIORef M.empty |]
 
     -- build the embedded static

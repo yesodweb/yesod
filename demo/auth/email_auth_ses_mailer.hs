@@ -7,7 +7,7 @@
 {-# LANGUAGE TemplateHaskell #-}
 {-# LANGUAGE TypeFamilies #-}
 
-import           Control.Monad (join)
+import           Control.Monad (join, mzero)
 import           Control.Monad.Logger (runNoLoggingT)
 import           Data.Maybe (isJust)
 import           Data.Yaml
@@ -24,7 +24,6 @@ import           Yesod.Auth
 import           Yesod.Auth.Email
 import           Network.Mail.Mime.SES
 import           Data.ByteString.Char8
-import           Control.Monad (mzero)
 import           Network.HTTP.Client.Conduit (Manager, newManager, HasHttpManager (getHttpManager))
 import           System.Exit (exitWith, ExitCode( ExitFailure ))
 
@@ -106,7 +105,7 @@ instance YesodAuthEmail App where
     -- NOTE: The email address you're sending from will have to be verified on SES
     sendVerifyEmail email _ verurl = do
         h <- getYesod
-        sesCreds <- liftIO $ getSESCredentials
+        sesCreds <- liftIO getSESCredentials
 
         liftIO $ renderSendMailSES (getHttpManager h) sesCreds (emptyMail $ Address Nothing "noreply@example.com")
             { mailTo = [Address Nothing email]
@@ -120,7 +119,7 @@ instance YesodAuthEmail App where
         getSESCredentials = do
             key <- getsesAccessKey
             return SES {
-                sesTo = [(TE.encodeUtf8 email)],
+                sesTo = [TE.encodeUtf8 email],
                 sesFrom = "noreply@example.com",
                 sesAccessKey =  TE.encodeUtf8 $ accessKey key,
                 sesSecretKey =  TE.encodeUtf8 $ secretKey key,
@@ -137,8 +136,7 @@ instance YesodAuthEmail App where
             { partType = "text/plain; charset=utf-8"
             , partEncoding = None
             , partFilename = Nothing
-            , partContent = LTE.encodeUtf8 $
-                [stext|
+            , partContent = LTE.encodeUtf8 [stext|
                     Please confirm your email address by clicking on the link below.
 
                     #{verurl}
@@ -160,7 +158,7 @@ instance YesodAuthEmail App where
                 |]
             , partHeaders = []
             }
-    getVerifyKey = runDB . fmap (join . fmap userVerkey) . get
+    getVerifyKey = runDB . fmap ((userVerkey =<<)) . get
     setVerifyKey uid key = runDB $ update uid [UserVerkey =. Just key]
     verifyAccount uid = runDB $ do
         mu <- get uid
@@ -169,7 +167,7 @@ instance YesodAuthEmail App where
             Just u -> do
                 update uid [UserVerified =. True]
                 return $ Just uid
-    getPassword = runDB . fmap (join . fmap userPassword) . get
+    getPassword = runDB . fmap ((userPassword =<<)) . get
     setPassword uid pass = runDB $ update uid [UserPassword =. Just pass]
     getEmailCreds email = runDB $ do
         mu <- getBy $ UniqueUser email

@@ -116,7 +116,7 @@ jqueryAutocompleteField' :: (RenderMessage site FormMessage, YesodJquery site)
                          -> Route site
                          -> Field (HandlerFor site) Text
 jqueryAutocompleteField' minLen src = Field
-    { fieldParse = parseHelper $ Right
+    { fieldParse = parseHelper Right
     , fieldView = \theId name attrs val isReq -> do
         toWidget [shamlet|
 $newline never
