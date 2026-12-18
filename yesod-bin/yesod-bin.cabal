@@ -25,7 +25,7 @@ executable             yesod
     if os(openbsd)
         ld-options:      -Wl,-zwxneeded
 
-    build-depends:     base               >= 4.11         && < 5
+    build-depends:     base               >= 4.16         && < 5
                      , Cabal              >= 1.18
                      , bytestring         >= 0.9.1.4
                      , conduit            >= 1.3

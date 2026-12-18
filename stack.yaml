@@ -1,4 +1,5 @@
-resolver: lts-23.10
+# this is the only resolver with ram
+resolver: nightly-2026-12-14
 packages:
 - ./yesod-core
 - ./yesod-static
@@ -15,10 +16,5 @@ packages:
 - ./yesod-eventsource
 - ./yesod-websockets
 
-extra-deps: []
-
-# These snapshots have crypton < 1.1, which builds on memory.
-# Stack does not solve automatic flags, so this one is set by hand.
-flags:
-  yesod-auth:
-    ram: false
+extra-deps:
+- tar-0.6.4.0@sha256:1a5ff2b64cd1bac53ea68d057631818cab6edf7108dc86e7be8ad020b2bf2580,4973

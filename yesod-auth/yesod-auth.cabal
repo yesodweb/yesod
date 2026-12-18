@@ -19,14 +19,9 @@ flag network-uri
   description: Get Network.URI from the network-uri package
   default: True
 
-flag ram
-  description: Use crypton >= 1.1, which builds on ram instead of memory
-  default: True
-  manual: False
-
 library
     default-language: Haskell2010
-    build-depends:   base                    >= 4.11      && < 5
+    build-depends:   base                    >= 4.16      && < 5
                    , aeson                   >= 0.7
                    , attoparsec-aeson        >= 2.1
                    , authenticate            >= 1.3.4
@@ -40,6 +35,7 @@ library
                    , conduit                 >= 1.3
                    , conduit-extra
                    , containers
+                   , crypton >= 1.1
                    , data-default
                    , email-validate          >= 1.0
                    , file-embed
@@ -50,6 +46,7 @@ library
                    , nonce                   >= 1.0.2     && < 1.1
                    , persistent              >= 2.8
                    , random                  >= 1.0.0.2
+                   , ram     >= 0.21 && < 0.23
                    , safe
                    , shakespeare
                    , template-haskell
@@ -63,13 +60,6 @@ library
                    , yesod-core              >= 1.6       && < 1.8
                    , yesod-form              >= 1.6       && < 1.8
                    , yesod-persistent        >= 1.6
-
-    if flag(ram)
-      build-depends: crypton >= 1.1
-                   , ram     >= 0.21 && < 0.23
-    else
-      build-depends: crypton < 1.1
-                   , memory
 
     if flag(network-uri)
       build-depends: network-uri >= 2.6
