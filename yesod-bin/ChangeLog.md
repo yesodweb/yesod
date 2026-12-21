@@ -1,5 +1,9 @@
 # ChangeLog for yesod-bin
 
+## 1.6.2.5
+
+* Allow `tar` 0.7 [#1950](https://github.com/yesodweb/yesod/pull/1950)
+
 ## 1.6.2.4
 
 * Set `base >= 4.11` for less CPP and imports [#1876](https://github.com/yesodweb/yesod/pull/1876)
