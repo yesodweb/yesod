@@ -14,49 +14,100 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        args:
-        - "--resolver lts-23"
-        - "--resolver lts-22 --stack-yaml stack-lts-22.yaml"
-        - "--resolver lts-20 --stack-yaml stack-lts-22.yaml"
-        - "--resolver lts-18 --stack-yaml stack-lts-22.yaml"
-        - "--resolver lts-16 --stack-yaml stack-lts-22.yaml"
-        exclude:
-          # llvm too new on macos-latest for ghc 8
-          - os: macos-latest
-            args: "--resolver lts-18 --stack-yaml stack-lts-22.yaml"
-          - os: macos-latest
-            args: "--resolver lts-16 --stack-yaml stack-lts-22.yaml"
+        versions:
+        - nightly-2026-12-14 9.12.4
 
     steps:
+      - name: Parse lts and ghc versions
+        shell: sh
+        run: |
+          echo snapshot=$(echo ${{ matrix.versions }} | cut -d ' ' -f 1) >> $GITHUB_ENV
+          echo ghcVersion=$(echo ${{ matrix.versions }} | cut -d ' ' -f 2) >> $GITHUB_ENV
+      - name: Setup Haskell
+        id: setup-haskell-stack
+        uses: haskell-actions/setup@v2.7
+        with:
+          ghc-version: ${{ env.ghcVersion }}
+          enable-stack: true
+          stack-version: 'latest'
+          cabal-update: false
       - name: Clone project
         uses: actions/checkout@v4
-
       - name: Cache Stack dependencies
         uses: actions/cache@v4
         with:
-          path: ~/.stack
-          key: stack-${{ runner.os }}-${{ matrix.args }}-${{ hashFiles('**/*.cabal', 'stack.yaml', 'stack-lts-22.yaml') }}
+          key: stack-${{ runner.os }}-${{ matrix.versions }}-${{ hashFiles('**/*.cabal', 'stack.yaml', 'stack.yaml.lock') }}
           restore-keys: |
-            stack-${{ runner.os }}-${{ matrix.args }}-
+            stack-${{ runner.os }}-${{ matrix.versions }}-
             stack-${{ runner.os }}-
-
-      - name: Remove Stack lock files
-        shell: bash
-        run: rm -rf ~/.stack/setup-exe-cache ~/.stack/pantry/pantry.sqlite3.pantry-write-lock
-
-      - name: Install stack if needed
-        shell: bash
-        run: |
-            set -ex
-            if [[ "${{ matrix.os }}" == "macos-latest" ]]
-            then
-                # macos-latest does not include Haskell tools as of 2024-05-06.
-              curl -sSL https://get.haskellstack.org/ | sh
-            fi
+          path: |
+            ${{ steps.setup-haskell-stack.outputs.stack-root }}
+            .stack-work
+            */.stack-work
 
       - name: Build and run tests
         shell: bash
         run: |
             set -ex
             stack --version
-            stack test --fast --no-terminal ${{ matrix.args }}
+            stack test --fast --no-terminal --snapshot=$snapshot --compiler=ghc-$ghcVersion
+  Cabal:
+    name: Cabal ${{ matrix.ghc }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-latest
+          - ubuntu-latest
+          - windows-latest
+        ghc:
+          - 9.14.2
+          - 9.12.5
+          - 9.10.3
+          - 9.8.4
+          - 9.6.7
+          - 9.4.8
+          - 9.2.8
+    steps:
+      - name: Clone project
+        uses: actions/checkout@v7
+      - name: Setup Haskell
+        id: setup-haskell-cabal
+        uses: haskell-actions/setup@v2.7
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: "latest"
+      - name: "Cabal: Update cabal package database, generate build plan"
+        run: |
+          cabal update
+          cabal build all --dry-run
+      - name: Use Cache
+        uses: actions/cache@v6
+        with:
+          key: ${{ matrix.os }}_cabal_ghc_${{ matrix.ghc }}_${{ hashFiles('**/plan.json') }}
+          restore-keys: ${{ matrix.os }}-ghc-${{ matrix.ghc }}-
+          path: |
+            ${{ steps.setup-haskell-cabal.outputs.cabal-store }}
+            dist-newstyle
+      - name: Build and run tests
+        run: |
+          cabal test --enable-tests --minimize-conflict-set -O0 all
+  # hlint:
+  #   name: hlint
+  #   runs-on: ubuntu-latest
+  #   strategy:
+  #     fail-fast: false
+  #   steps:
+  #     - name: Clone project
+  #       uses: actions/checkout@v7
+  #     - uses: cachix/install-nix-action@v32
+  #       with:
+  #         nix_path: nixpkgs=channel:nixpkgs-26.11
+  #     - name: Setup hlint
+  #       id: setup-hlint
+  #       run: |
+  #         nix-env -iA hlint -f '<nixpkgs>'
+  #     - name: Run hlint
+  #       run: |
+  #         hlint . -j

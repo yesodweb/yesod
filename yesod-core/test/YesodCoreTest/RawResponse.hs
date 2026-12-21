@@ -68,7 +68,7 @@ specs = do
     describe "RawResponse" $ do
         it "works" $ allowFiveSeconds $ testWithApplication (toWaiApp App) $ \port -> do
             runTCPClient (clientSettings port "127.0.0.1") $ \ad -> do
-                runConduit $ yield "GET / HTTP/1.1\r\n\r\nhello" .| appSink ad
+                runConduit $ yield "GET / HTTP/1.1\r\nHost: localhost\r\n\r\nhello" .| appSink ad
                 runConduit (appSource ad .| CB.take 6) >>= (`shouldBe` "0HELLO")
                 runConduit $ yield "WORLd" .| appSink ad
                 runConduit (appSource ad .| await) >>= (`shouldBe` Just "WORLD")
@@ -93,6 +93,6 @@ specs = do
 
                     return ()
     it "sendWaiResponse + responseStream" $ do
-        body "GET /wai-stream HTTP/1.1\r\n\r\n"
+        body "GET /wai-stream HTTP/1.1\r\nHost: localhost\r\n\r\n"
     it "sendWaiApplication + responseStream" $ do
-        body "GET /wai-app-stream HTTP/1.1\r\n\r\n"
+        body "GET /wai-app-stream HTTP/1.1\r\nHost: localhost\r\n\r\n"
