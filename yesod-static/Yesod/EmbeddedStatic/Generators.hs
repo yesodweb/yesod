@@ -39,6 +39,7 @@ import Data.Char (isLower)
 import Data.Default (def)
 import Data.Maybe (isNothing)
 import Language.Haskell.TH
+import Language.Haskell.TH.Syntax (addDependentFile)
 import Network.Mime (defaultMimeLookup)
 import System.Directory (doesDirectoryExist, getDirectoryContents, findExecutable)
 import System.FilePath ((</>))
@@ -76,6 +77,7 @@ embedFileAt loc f = do
                   , ebDevelReload = [| fmap BL.fromStrict
                                        (BS.readFile $(litE $ stringL f)) |]
                   }
+    addDependentFile f
     return [entry]
 
 -- | List all files recursively in a directory
