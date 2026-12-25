@@ -24,7 +24,7 @@ import Language.Haskell.TH.Quote
 import qualified System.IO as SIO
 import Yesod.Routes.TH
 import Yesod.Routes.Overlap (findOverlapNames)
-import Data.List (foldl', isPrefixOf)
+import Data.List (foldl', isPrefixOf, isSuffixOf)
 import Data.Maybe (mapMaybe)
 import qualified Data.Set as Set
 
@@ -89,15 +89,11 @@ resourcesFromString =
         parseAttr ('!':x) = Just x
         parseAttr _ = Nothing
 
-        stripColonLast =
-            go id
-          where
-            go _ [] = Nothing
-            go front [x]
-                | null x = Nothing
-                | last x == ':' = Just $ front [init x]
-                | otherwise = Nothing
-            go front (x:xs) = go (front . (x:)) xs
+        -- Attributes can come before or after the colon.
+        stripColonLast toks =
+            case break (":" `isSuffixOf`) (reverse toks) of
+                (after, x:before) -> Just $ reverse $ after ++ init x : before
+                _ -> Nothing
 
         spaces = takeWhile (== ' ') thisLine
         classify = do

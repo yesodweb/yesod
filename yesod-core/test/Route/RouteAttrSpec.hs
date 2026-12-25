@@ -29,6 +29,20 @@ routeWithAttributes = [parseRoutes|
       /four FourR POST
   |]
 
+routeWithAttributesAfterColon :: [ResourceTree String]
+routeWithAttributesAfterColon = [parseRoutes|
+/one OneR:
+  /two TwoR: !x !z
+    /three ThreeR: !y
+      /four FourR POST
+  |]
+
+routeWithAttributesAroundColon :: [ResourceTree String]
+routeWithAttributesAroundColon = [parseRoutes|
+/one OneR !x: !y: !key=a:b
+  /two TwoR !x: GET
+  |]
+
 spec :: Spec
 spec = do
     describe "route attrs present" $ do
@@ -52,3 +66,9 @@ spec = do
                         , ("TwoR", Set.fromList ["x", "z"])
                         , ("ThreeR", Set.singleton "y")
                         ]
+        it "has route attrs on parent after the colon" $ do
+            show routeWithAttributesAfterColon `shouldBe` show routeWithAttributes
+        it "has route attrs on both sides of the last colon" $ do
+            let parentDetails = concat $ frParentDetails <$> flatten routeWithAttributesAroundColon
+            let attrs = (\detail -> (pdName detail, pdAttrs detail)) <$> parentDetails
+            attrs `shouldBe` [("OneR", Set.fromList ["x:", "y", "key=a:b"])]
