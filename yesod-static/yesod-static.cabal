@@ -35,7 +35,7 @@ library
                    , bytestring            >= 0.9.1.4
                    , conduit               >= 1.3
                    , containers            >= 0.2
-                   , crypton               >= 1.0
+                   , crypton               >= 1.1
                    , crypton-conduit       >= 0.2.3
                    , css-text              >= 0.1.2
                    , data-default
