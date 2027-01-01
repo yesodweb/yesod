@@ -1,5 +1,10 @@
 # ChangeLog for yesod-static
 
+## 1.6.1.4
+
+* Fix compatibility with `crypton` >=1.1 [#1916](https://github.com/yesodweb/yesod/pull/1916)
+* Drop support for `base` < 4.16, `crypton` <1.1
+
 ## 1.6.1.3
 
 * Support `yesod-core` 1.7

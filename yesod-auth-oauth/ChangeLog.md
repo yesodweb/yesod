@@ -1,5 +1,9 @@
 # ChangeLog for yesod-auth-oauth
 
+## 1.6.1.2
+
+* Drop support for `base` < 4.16
+
 ## 1.6.1.1
 
 * Support `yesod-core` 1.7

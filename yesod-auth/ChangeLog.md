@@ -3,6 +3,8 @@
 ## 1.6.12.2
 
 * Support `crypton` 1.1, which uses `ram` instead of `memory` [#1940](https://github.com/yesodweb/yesod/pull/1940)
+* Drop support for `base` < 4.16
+* Drop support for `memory` and `crypton` < 1.1 [#1945](https://github.com/yesodweb/yesod/pull/1945)
 
 ## 1.6.12.1
 

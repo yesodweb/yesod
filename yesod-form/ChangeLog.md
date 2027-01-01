@@ -1,5 +1,9 @@
 # ChangeLog for yesod-form
 
+## 1.7.11.1
+
+* Drop support for `base` < 4.16
+
 ## 1.7.11
 
 * Add `lookupRawFieldInput`, giving field views access to all raw
