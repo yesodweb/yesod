@@ -13,7 +13,7 @@ packages:
     hackage: tar-0.6.4.0@sha256:1a5ff2b64cd1bac53ea68d057631818cab6edf7108dc86e7be8ad020b2bf2580,4973
 snapshots:
 - completed:
-    sha256: 9dff0b8509ca23bff08de4e8bddb0464236ff330a1a5c8f8321b23e8672ed7b0
-    size: 786849
-    url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/nightly/2026/12/14.yaml
-  original: nightly-2026-12-14
+    sha256: 07e9f48f6c4b1441d76363880b901fbddda568661cb0407c3a1a9cb3ca6cfb30
+    size: 849497
+    url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/lts/25/3.yaml
+  original: lts-25.3

@@ -1,5 +1,4 @@
-# this is the only resolver with ram
-resolver: nightly-2026-12-14
+resolver: lts-25.3
 packages:
 - ./yesod-core
 - ./yesod-static
