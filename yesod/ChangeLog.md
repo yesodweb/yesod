@@ -1,5 +1,9 @@
 # ChangeLog for yesod
 
+## 1.6.2.4
+
+* Drop support for `base` < 4.16
+
 ## 1.6.2.3
 
 * Support `yesod-core` 1.7

@@ -15,7 +15,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         versions:
-        - nightly-2026-12-14 9.12.4
+        - lts-25.3 9.12.5
 
     steps:
       - name: Parse lts and ghc versions
